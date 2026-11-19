@@ -176,6 +176,13 @@
       "when": 1794543851644,
       "tag": "0024_sloppy_scarlet_spider",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795012674157,
+      "tag": "0025_youthful_ultimatum",
+      "breakpoints": true
     }
   ]
 }

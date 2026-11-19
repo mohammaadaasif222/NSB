@@ -1,0 +1,1 @@
+ALTER TABLE "listings" ADD COLUMN "section_titles" jsonb DEFAULT '{}'::jsonb NOT NULL;

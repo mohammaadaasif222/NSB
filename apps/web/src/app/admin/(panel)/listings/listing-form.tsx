@@ -7,6 +7,7 @@ import { Button } from "@/components/admin/form";
 import { useSessionUploads } from "@/components/admin/image-upload";
 import { type DetailsDraft, draftFromDetails } from "@/components/admin/listing-fields";
 import { draftFromProfile, type ProfileDraft } from "@/components/admin/profile-sections-editor";
+import type { SectionTitlesDraft } from "@/components/admin/section-titles-editor";
 import { draftFromGroups, type ServiceGroupDraft } from "@/components/admin/service-groups-editor";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { scrollToTop, useSteppedForm } from "@/components/admin/use-stepped-form";
@@ -72,6 +73,7 @@ export function ListingForm({
   const [videos, setVideos] = useState<ListingVideo[]>(listing?.videos ?? []);
   const [tags, setTags] = useState<string[]>(listing?.tags ?? []);
   const [profile, setProfile] = useState<ProfileDraft>(() => draftFromProfile(listing));
+  const [sectionTitles, setSectionTitles] = useState<SectionTitlesDraft>(listing?.sectionTitles ?? {});
   const profileSections = hasProfileSections(sub?.slug);
   const set = useCallback(<K extends keyof ListingValues>(key: K, value: ListingValues[K]) => setValues((v) => ({ ...v, [key]: value })), []);
 
@@ -87,7 +89,7 @@ export function ListingForm({
       return;
     }
     setErrors({});
-    const body = listingBody({ values, groups, details: draft, quickInfo, gallery, videos, tags, profile }, { listing, categoryId: subId || topId, fields, profileSections });
+    const body = listingBody({ values, groups, details: draft, quickInfo, gallery, videos, tags, profile, sectionTitles }, { listing, categoryId: subId || topId, fields, profileSections });
     const result = await run(
       () =>
         listing
@@ -139,6 +141,8 @@ export function ListingForm({
           setGallery={setGallery}
           videos={videos}
           setVideos={setVideos}
+          sectionTitles={sectionTitles}
+          setSectionTitles={setSectionTitles}
           trackUpload={trackUpload}
           maxUploadBytes={maxUploadBytes}
         />
@@ -164,6 +168,8 @@ export function ListingForm({
           setQuickInfo={setQuickInfo}
           profile={profileSections ? profile : null}
           setProfile={setProfile}
+          sectionTitles={sectionTitles}
+          setSectionTitles={setSectionTitles}
           trackUpload={trackUpload}
           maxUploadBytes={maxUploadBytes}
         />

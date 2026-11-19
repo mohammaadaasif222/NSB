@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
-import { Phone } from "lucide-react";
+import { Phone, Trash2 } from "lucide-react";
 import { type Enquiry, LEAD_STATUSES, type LeadStatus, PROJECT_TYPE_LABELS } from "@nsb/shared";
 import { useCan } from "@/components/admin/admin-role";
-import { Modal } from "@/components/admin/dialog";
-import { Button } from "@/components/admin/form";
+import { ConfirmDialog, Modal } from "@/components/admin/dialog";
+import { Button, IconButton } from "@/components/admin/form";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { adminClient } from "@/lib/admin-client";
 import { ago, formatDate, formatDateTime } from "@/lib/format";
@@ -36,6 +36,7 @@ function SourceLink({ e }: { e: Enquiry }) {
 /**
  * The demo's leads table: phone hidden until "Reveal", the listing, its sub-category or property
  * type, the source, when, and the follow-up status. Clicking a row opens the lead and marks it read.
+ * Editors can delete a lead for good (spam, tests), from its row or from the open lead.
  */
 export function LeadsTable({ leads, section, empty }: { leads: Enquiry[]; section: "real-estate" | "wedding"; empty: string }) {
   const router = useRouter();
@@ -45,6 +46,7 @@ export function LeadsTable({ leads, section, empty }: { leads: Enquiry[]; sectio
   const [rows, setRows] = useState(leads);
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [open, setOpen] = useState<Enquiry | null>(null);
+  const [deleting, setDeleting] = useState<Enquiry | null>(null);
 
   const patch = async (lead: Enquiry, body: { read?: boolean; leadStatus?: LeadStatus }, success?: string) => {
     const result = await run(() => adminClient.patch<Enquiry>(`/admin/enquiries/${lead.id}`, body), { success, refresh: false });
@@ -55,6 +57,15 @@ export function LeadsTable({ leads, section, empty }: { leads: Enquiry[]; sectio
     setOpen((current) => (current?.id === updated.id ? updated : current));
     router.refresh(); // the tab counts and the unread badge
     return updated;
+  };
+
+  const remove = async (lead: Enquiry) => {
+    const result = await run(() => adminClient.delete(`/admin/enquiries/${lead.id}`), { success: "Lead deleted", refresh: false });
+    if (!result.ok) return;
+    setRows((all) => all.filter((r) => r.id !== lead.id));
+    setOpen((current) => (current?.id === lead.id ? null : current));
+    setDeleting(null);
+    router.refresh(); // the tab counts, the unread badge and the page totals
   };
 
   const view = (lead: Enquiry) => {
@@ -75,6 +86,11 @@ export function LeadsTable({ leads, section, empty }: { leads: Enquiry[]; sectio
               <th scope="col">Source</th>
               <th scope="col">When</th>
               <th scope="col">Status</th>
+              {canEdit && (
+                <th scope="col">
+                  <span className="sr-only">Delete</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -136,11 +152,18 @@ export function LeadsTable({ leads, section, empty }: { leads: Enquiry[]; sectio
                       <span className={`a-pl ${STATUS_PILL[e.leadStatus]}`}>{STATUS_LABEL[e.leadStatus]}</span>
                     )}
                   </td>
+                  {canEdit && (
+                    <td onClick={(ev) => ev.stopPropagation()}>
+                      <IconButton label={`Delete the lead from ${e.name}`} onClick={() => setDeleting(e)} disabled={pending} className="hover:text-red-600">
+                        <Trash2 className="size-4" aria-hidden />
+                      </IconButton>
+                    </td>
+                  )}
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-zinc-500">
+                <td colSpan={canEdit ? 8 : 7} className="py-10 text-center text-zinc-500">
                   {empty}
                 </td>
               </tr>
@@ -156,9 +179,26 @@ export function LeadsTable({ leads, section, empty }: { leads: Enquiry[]; sectio
             pending={pending}
             canSeeNumbers={canSeeNumbers}
             onUnread={async () => (await patch(open, { read: false }, "Marked as unread")) && setOpen(null)}
+            onDelete={canEdit ? () => setDeleting(open) : undefined}
           />
         )}
       </Modal>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete lead?"
+        message={
+          deleting && (
+            <>
+              The lead from <b>{deleting.name}</b> about {deleting.listingName} will be removed permanently. It can&apos;t be brought back, and it
+              leaves the counts and the Excel export.
+            </>
+          )
+        }
+        pending={pending}
+        onConfirm={() => deleting && void remove(deleting)}
+        onClose={() => setDeleting(null)}
+      />
     </>
   );
 }
@@ -172,7 +212,20 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function LeadDetails({ enquiry: e, pending, canSeeNumbers, onUnread }: { enquiry: Enquiry; pending: boolean; canSeeNumbers: boolean; onUnread: () => void }) {
+function LeadDetails({
+  enquiry: e,
+  pending,
+  canSeeNumbers,
+  onUnread,
+  onDelete,
+}: {
+  enquiry: Enquiry;
+  pending: boolean;
+  canSeeNumbers: boolean;
+  onUnread: () => void;
+  /** Absent for roles that can't delete leads. */
+  onDelete?: () => void;
+}) {
   return (
     <div className="flex flex-col gap-4 text-sm">
       {canSeeNumbers ? (
@@ -207,11 +260,20 @@ function LeadDetails({ enquiry: e, pending, canSeeNumbers, onUnread }: { enquiry
         <p className="mb-1 text-zinc-500">Message</p>
         <p className="rounded-md bg-zinc-50 p-3 whitespace-pre-line text-zinc-900">{e.message}</p>
       </div>
-      {e.readAt && (
-        <div className="flex justify-end border-t border-zinc-200 pt-4">
-          <Button variant="secondary" onClick={onUnread} pending={pending}>
-            Mark as unread
-          </Button>
+      {(e.readAt || onDelete) && (
+        <div className="flex flex-wrap justify-between gap-2 border-t border-zinc-200 pt-4">
+          {onDelete ? (
+            <Button variant="danger-ghost" onClick={onDelete} disabled={pending}>
+              <Trash2 className="size-4" aria-hidden /> Delete lead
+            </Button>
+          ) : (
+            <span />
+          )}
+          {e.readAt && (
+            <Button variant="secondary" onClick={onUnread} pending={pending}>
+              Mark as unread
+            </Button>
+          )}
         </div>
       )}
     </div>

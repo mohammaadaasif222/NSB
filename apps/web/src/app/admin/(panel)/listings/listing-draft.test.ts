@@ -14,6 +14,7 @@ const draft = (patch: Partial<ListingDraft["values"]> = {}, rest: Partial<Listin
   videos: [],
   tags: [],
   profile: draftFromProfile(),
+  sectionTitles: {},
   ...rest,
 });
 
@@ -21,6 +22,8 @@ describe("stepOfError", () => {
   it("finds the step of a field, and sends a category's own fields to Details", () => {
     expect(stepOfError("phone")).toBe(0);
     expect(stepOfError("videos.1.url")).toBe(1);
+    expect(stepOfError("sectionTitles.videos")).toBe(1);
+    expect(stepOfError("sectionTitles.faqs")).toBe(2);
     expect(stepOfError("venueType")).toBe(2);
     expect(stepOfError("status")).toBe(3);
     expect(stepOfError("slug")).toBe(4);
@@ -78,6 +81,27 @@ describe("listingProblems", () => {
 
 describe("listingBody", () => {
   const context = { categoryId: "cat", fields, profileSections: false };
+
+  it("trims section headings and video titles, dropping blank ones", () => {
+    const body = listingBody(
+      draft(
+        {},
+        {
+          sectionTitles: { videos: " Studio tour and bridal looks ", faqs: "  " },
+          videos: [
+            { kind: "short", url: " https://youtube.com/shorts/abcdefghijk ", title: " Airbrush look " },
+            { kind: "video", url: "https://youtu.be/abcdefghijk", title: " " },
+          ],
+        },
+      ),
+      context,
+    );
+    expect(body.sectionTitles).toEqual({ videos: "Studio tour and bridal looks" });
+    expect(body.videos).toEqual([
+      { kind: "short", url: "https://youtube.com/shorts/abcdefghijk", title: "Airbrush look" },
+      { kind: "video", url: "https://youtu.be/abcdefghijk" },
+    ]);
+  });
 
   it("sends the profile sections only for a form that has them, dropping blank rows", () => {
     const profile = {

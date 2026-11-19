@@ -6,6 +6,7 @@ import { type AdminCategory, MAX_LISTING_TAGS, type QuickInfoItem, type Resolved
 import { Button, Field, IconButton, TextArea, TextInput } from "@/components/admin/form";
 import { DetailsSection, type DetailsDraft, FormSection } from "@/components/admin/listing-fields";
 import { type ProfileDraft, ProfileSectionsEditor } from "@/components/admin/profile-sections-editor";
+import { SectionTitlesEditor, type SectionTitlesDraft } from "@/components/admin/section-titles-editor";
 import { type ServiceGroupDraft, ServiceGroupsEditor } from "@/components/admin/service-groups-editor";
 import { TagPicker } from "@/components/admin/tag-picker";
 import { sameStepProps } from "@/components/admin/use-stepped-form";
@@ -38,6 +39,8 @@ export const DetailsStep = memo(function DetailsStep({
   setQuickInfo,
   profile,
   setProfile,
+  sectionTitles,
+  setSectionTitles,
   trackUpload,
   maxUploadBytes,
 }: ListingStepProps<(typeof KEYS)[number]> & {
@@ -59,6 +62,8 @@ export const DetailsStep = memo(function DetailsStep({
   /** Null when the sub-category's form has no profile sections. */
   profile: ProfileDraft | null;
   setProfile: Dispatch<SetStateAction<ProfileDraft>>;
+  sectionTitles: SectionTitlesDraft;
+  setSectionTitles: Dispatch<SetStateAction<SectionTitlesDraft>>;
   /** For package photos. */
   trackUpload: (url: string) => void;
   maxUploadBytes: number;
@@ -168,6 +173,9 @@ export const DetailsStep = memo(function DetailsStep({
       )}
 
       {profile && <ProfileSectionsEditor draft={profile} setDraft={setProfile} errors={errors} trackUpload={trackUpload} maxUploadBytes={maxUploadBytes} />}
+
+      {/* Videos is renamed in Media, beside the videos. Artist, Things to know and FAQ show only with the profile sections. */}
+      <SectionTitlesEditor titles={sectionTitles} setTitles={setSectionTitles} errors={errors} skip={profile ? ["videos"] : ["videos", "artist", "thingsToKnow", "faqs"]} />
 
       <FormSection title="Ratings and reviews">
         <p className="text-xs text-zinc-500">

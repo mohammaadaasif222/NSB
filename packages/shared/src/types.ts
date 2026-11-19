@@ -1,7 +1,7 @@
 import type { AdminRole, ImageStorageProvider, LeadStatus, ListingStatus, ReviewSource, SmtpSecurity } from './constants.js';
 import type { ListingDetails } from './listing-forms.js';
 import type { ProjectType } from './projects.js';
-import type { EliteBanners, FooterSettings, HomeCard, ListingArtist, ListingFaq, ListingPackage, ThingToKnow, ListingSidebarSettings, ListingVideo, Pricing, ProjectSideAd, QuickInfoItem, RealEstateAd, ServiceGroup } from './schemas.js';
+import type { EliteBanners, FooterSettings, HomeCard, ListingArtist, ListingFaq, ListingPackage, ThingToKnow, ListingSidebarSettings, ListingSectionTitles, ListingVideo, Pricing, ProjectSideAd, QuickInfoItem, RealEstateAd, ServiceGroup } from './schemas.js';
 
 /** API response shapes shared by the API (producer) and web (consumer). Dates are ISO strings. */
 
@@ -139,6 +139,8 @@ export interface ListingDetail extends ListingSummary {
   gallery: GalleryImage[];
   /** YouTube videos and Shorts, in the order the admin set. */
   videos: ListingVideo[];
+  /** The admin's own section headings; see sectionTitle(). */
+  sectionTitles: ListingSectionTitles;
   /** Headed service sections, after the plain services list. */
   serviceGroups: ServiceGroup[];
   /** Admin filter tags, e.g. "Luxury" or "Banquet Halls". */

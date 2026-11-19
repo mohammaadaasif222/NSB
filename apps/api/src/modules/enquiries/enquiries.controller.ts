@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Body, Controller, ForbiddenException, Get, Logger, Param, ParseUUIDPipe, Patch, Post, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, Logger, Param, ParseUUIDPipe, Patch, Post, Query, Res, StreamableFile, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Response } from 'express';
 import {
@@ -122,5 +122,12 @@ export class AdminEnquiriesController {
   ): Promise<Enquiry> {
     if (body.leadStatus && !canDo(admin.role, 'edit')) throw new ForbiddenException('Only Admins can change a lead’s status.');
     return forRole(admin, await this.enquiries.update(id, body));
+  }
+
+  /** Hard delete, for spam and test leads. Editors only (the guard's default for DELETE). */
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.enquiries.remove(id);
   }
 }

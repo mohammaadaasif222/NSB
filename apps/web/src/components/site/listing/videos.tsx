@@ -10,7 +10,10 @@ import { useModalBehaviour } from "../use-modal-behaviour";
 export interface Clip {
   id: string;
   short: boolean;
+  /** For screen readers and the player, e.g. "Glow Studio: Airbrush look" or "Glow Studio video 1". */
   title: string;
+  /** The admin's label for the card, e.g. Airbrush look; null when not set. */
+  label: string | null;
 }
 
 export const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
@@ -160,10 +163,10 @@ export function VideoViewer({ clips, index, onChange, onClose, name }: { clips: 
 export function parseClips(name: string, videos: ListingVideo[]) {
   const parsed = videos.flatMap((v) => {
     const id = youTubeId(v.url);
-    return id ? [{ id, short: v.kind === "short" }] : [];
+    return id ? [{ id, short: v.kind === "short", label: v.title?.trim() || null }] : [];
   });
-  const long = parsed.filter((c) => !c.short).map((c, i) => ({ ...c, title: `${name} video ${i + 1}` }));
-  const shorts = parsed.filter((c) => c.short).map((c, i) => ({ ...c, title: `${name} short ${i + 1}` }));
+  const long = parsed.filter((c) => !c.short).map((c, i) => ({ ...c, title: c.label ? `${name}: ${c.label}` : `${name} video ${i + 1}` }));
+  const shorts = parsed.filter((c) => c.short).map((c, i) => ({ ...c, title: c.label ? `${name}: ${c.label}` : `${name} short ${i + 1}` }));
   // One list in the order shown on the page, so the viewer's next/previous follows it.
   const clips: Clip[] = [...long, ...shorts];
   return { long, shorts, clips };

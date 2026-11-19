@@ -26,6 +26,7 @@ import type {
   ListingFaq,
   ListingPackage,
   ListingStatus,
+  ListingSectionTitles,
   ListingVideo,
   NearbyPlace,
   PossessionStatus,
@@ -138,6 +139,8 @@ export const listings = pgTable(
       .$type<ListingVideo[]>()
       .notNull()
       .default([]),
+    /** The admin's own section headings (ListingSectionTitles); an empty object shows the defaults. */
+    sectionTitles: jsonb('section_titles').$type<ListingSectionTitles>().notNull().default({}),
     /** Vendor's email for enquiry alerts; null when the vendor has none. Never exposed publicly. */
     email: text('email'),
     phone: text('phone'),

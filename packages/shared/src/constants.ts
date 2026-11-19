@@ -24,6 +24,28 @@ export type SmtpSecurity = (typeof SMTP_SECURITY)[number];
 export const LISTING_VIDEO_KINDS = ['video', 'short'] as const;
 export type ListingVideoKind = (typeof LISTING_VIDEO_KINDS)[number];
 
+/**
+ * The vendor page's sections whose heading the admin can change, with the heading shown when
+ * they leave it empty. Packages and Service area have their own heading fields.
+ */
+export const LISTING_SECTION_TITLES = {
+  about: 'About',
+  services: 'Services',
+  artist: 'Meet your artist',
+  videos: 'Videos',
+  quickInfo: 'Quick Information',
+  thingsToKnow: 'Things to know',
+  faqs: 'Questions people ask',
+  reviews: 'Reviews',
+  location: 'Location',
+  similar: 'Similar vendors',
+} as const;
+export type ListingSection = keyof typeof LISTING_SECTION_TITLES;
+export const LISTING_SECTIONS = Object.keys(LISTING_SECTION_TITLES) as ListingSection[];
+/** A section's heading: the admin's own, else the default. */
+export const sectionTitle = (titles: Partial<Record<ListingSection, string>> | undefined, section: ListingSection): string =>
+  titles?.[section] || LISTING_SECTION_TITLES[section];
+
 /** Most videos and Shorts one listing can show. */
 export const MAX_LISTING_VIDEOS = 12;
 /** Filter tags per listing (Admin › listing form › Tags). */

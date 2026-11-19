@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { type CategoryRef, formatInr, type ListingDetail, type ListingPackage, type ListingSummary, listingPlace, parseService } from "@nsb/shared";
+import { type CategoryRef, formatInr, type ListingDetail, type ListingPackage, type ListingSection, type ListingSummary, listingPlace, parseService, sectionTitle } from "@nsb/shared";
 import { cormorant, manrope } from "@/lib/fonts";
 import { initialsOf } from "@/lib/format";
 import { listingPath } from "@/lib/catalog";
@@ -128,6 +128,7 @@ export function VendorMobile({
   // Yes/no answers read as pills ("Travels to venue"); the rest go to Things to know.
   const pills = listing.quickInfo.filter((q) => q.value === "Yes").map((q) => q.label);
   const know = listing.quickInfo.filter((q) => !quickLabels.has(q.label) && q.value !== "Yes");
+  const heading = (section: ListingSection) => sectionTitle(listing.sectionTitles, section);
   const groups = [{ title: "", items: listing.services }, ...listing.serviceGroups].filter((g) => g.items.length > 0);
   // The quote sheet's Service list: packages, then services.
   const serviceTitles = [...new Set([...listing.packages.map((p) => p.name), ...groups.flatMap((g) => g.items.map((s) => parseService(s).title))])];
@@ -202,7 +203,7 @@ export function VendorMobile({
 
         {listing.about && (
           <section className="vm-sec vm-about">
-            <h2>About</h2>
+            <h2>{heading("about")}</h2>
             <div className="vm-abt">
               <AboutText text={listing.about} />
             </div>
@@ -213,7 +214,7 @@ export function VendorMobile({
           <section className="vm-sec">
             <h2>{listing.packagesTitle || "Packages"}</h2>
             {listing.packagesNote ? <p className="vm-lead">{listing.packagesNote}</p> : <div className="vm-mt12" />}
-            <div className="vm-pkv">
+            <div className={listing.packages.length > 3 ? "vm-pkv is-scroll" : "vm-pkv"}>
               <div>
                 {listing.packages.map((pkg, i) => (
                   <PackageRow key={`${pkg.name}-${i}`} pkg={pkg} image={pkg.imageUrl ?? photo(row++)} />
@@ -231,7 +232,7 @@ export function VendorMobile({
 
         {!hasPackages && (groups.length > 0 || listing.includedServices.length > 0) && (
           <section className="vm-sec">
-            <h2>Services</h2>
+            <h2>{heading("services")}</h2>
             {groups.map((group, g) => (
               <div key={`${group.title}-${g}`}>
                 {group.title && <div className="vm-h4">{group.title}</div>}
@@ -249,7 +250,7 @@ export function VendorMobile({
 
         {artist && (
           <section className="vm-sec">
-            <h2>Meet your artist</h2>
+            <h2>{heading("artist")}</h2>
             <div className="vm-ar">
               <div className="vm-av">{initialsOf(artist.name)}</div>
               <div>
@@ -303,7 +304,7 @@ export function VendorMobile({
 
         {listing.videos.length > 0 && (
           <section className="vm-sec">
-            <h2>Videos</h2>
+            <h2>{heading("videos")}</h2>
             <div className="vm-mt12">
               <Reels name={listing.name} videos={listing.videos} />
             </div>
@@ -328,7 +329,7 @@ export function VendorMobile({
         )}
 
         <section className="vm-sec">
-          <h2>Location</h2>
+          <h2>{heading("location")}</h2>
           <p className="vm-txt">{listing.address || place}</p>
           <div className="vm-chips">
             <span className="vm-ch">{place}</span>
@@ -340,7 +341,7 @@ export function VendorMobile({
 
         {(listing.thingsToKnow.length > 0 || know.length > 0) && (
           <section className="vm-sec">
-            <h2>Things to know</h2>
+            <h2>{heading("thingsToKnow")}</h2>
             <div className="vm-mt12">
               {listing.thingsToKnow.map((k, i) => (
                 <div key={`${k.title}-${i}`} className="vm-kc">
@@ -371,7 +372,7 @@ export function VendorMobile({
 
         {listing.faqs.length > 0 && (
           <section className="vm-sec">
-            <h2>Questions people ask</h2>
+            <h2>{heading("faqs")}</h2>
             <div className="vm-faq">
               {listing.faqs.map((f, i) => (
                 <details key={`${f.question}-${i}`}>
@@ -388,7 +389,7 @@ export function VendorMobile({
 
         {(listing.reviews.length > 0 || listing.googleRating !== null) && (
           <section className="vm-sec">
-            <h2>Reviews</h2>
+            <h2>{heading("reviews")}</h2>
             <div className="vm-mt12">
               <ReviewsSummary listing={listing} />
             </div>
@@ -397,13 +398,13 @@ export function VendorMobile({
 
         {similar.length > 0 && (
           <section className="vm-sec">
-            <h2>Similar vendors</h2>
+            <h2>{heading("similar")}</h2>
             <p className="vm-lead">More in {category.name}.</p>
             <div className="vm-sim">
               {similar.map((s) => {
                 const from = s.keyInfo.find((q) => q.value.startsWith("₹"));
                 return (
-                  <Link key={s.id} className="vm-sc" href={listingPath(vertical.slug, category.slug, s.slug)}>
+                  <Link key={s.id} className="vm-sc" href={listingPath(vertical.slug, category.slug, s.slug)} title={s.name}>
                     <div className="vm-av">{initialsOf(s.name)}</div>
                     <b>{s.name}</b>
                     <span>{listingPlace(s)}</span>

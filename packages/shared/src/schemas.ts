@@ -6,6 +6,8 @@ import {
   IMAGE_SLOT_KEYS,
   IMAGE_STORAGE_PROVIDERS,
   LISTING_STATUSES,
+  LISTING_SECTIONS,
+  type ListingSection,
   LISTING_VIDEO_KINDS,
   MAX_LISTING_TAGS,
   MAX_LISTING_VIDEOS,
@@ -186,8 +188,19 @@ export const listingVideoSchema = z.object({
     .trim()
     .max(300)
     .refine((url) => youTubeId(url) !== null, 'Paste a YouTube video or Shorts link'),
+  /** The label on the video's card, e.g. Airbrush look; none shows "Video 1" or "Short 1". */
+  title: z.string().trim().max(40).optional(),
 });
 export type ListingVideo = z.infer<typeof listingVideoSchema>;
+
+/**
+ * The admin's own section headings, e.g. { videos: 'Studio tour and bridal looks' }. A section
+ * left out, or blank, shows its LISTING_SECTION_TITLES heading.
+ */
+export const listingSectionTitlesSchema = z
+  .partialRecord(z.enum(LISTING_SECTIONS), z.string().trim().max(60))
+  .transform((titles) => Object.fromEntries(Object.entries(titles).filter(([, title]) => title)) as Partial<Record<ListingSection, string>>);
+export type ListingSectionTitles = z.infer<typeof listingSectionTitlesSchema>;
 
 /** A headed list of services on the listing page, e.g. "Decor" → Floral mandap, Stage lighting. */
 export const serviceGroupSchema = z.object({
@@ -284,6 +297,7 @@ const listingFields = z.object({
   coverImageUrl: optionalImage,
   gallery: z.array(imageUrlSchema).max(30),
   videos: z.array(listingVideoSchema).max(MAX_LISTING_VIDEOS),
+  sectionTitles: listingSectionTitlesSchema,
   /** Meet your artist; null hides the section. */
   artist: listingArtistSchema.nullable(),
   faqs: z.array(listingFaqSchema).max(MAX_LISTING_FAQS),
@@ -319,6 +333,7 @@ export const listingInputSchema = listingFields.extend({
   quickInfo: listingFields.shape.quickInfo.default([]),
   gallery: listingFields.shape.gallery.default([]),
   videos: listingFields.shape.videos.default([]),
+  sectionTitles: listingFields.shape.sectionTitles.default({}),
   artist: listingFields.shape.artist.default(null),
   faqs: listingFields.shape.faqs.default([]),
   serviceArea: listingFields.shape.serviceArea.default(null),

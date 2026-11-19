@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight, Crown, MapPin, MessageCircle } from "lucide-react";
 import type { ReactNode } from "react";
-import { type ListingSummary, listingPlace, type Paginated, parseService, WEDDING_EVENT_TYPES } from "@nsb/shared";
+import { type ListingSection, type ListingSummary, listingPlace, type Paginated, parseService, sectionTitle, WEDDING_EVENT_TYPES } from "@nsb/shared";
 import { BackButton } from "@/components/site/back-button";
 import { EnquiryCard } from "@/components/site/listing/enquiry-form";
 import { ExpandableList, ReadMore } from "@/components/site/listing/expandable";
@@ -96,6 +96,7 @@ export default async function ListingDetailPage({ params }: Props) {
   const chatHref = whatsapp ? whatsappHref(whatsapp, listing.name) : null;
   const images = [listing.coverImageUrl, ...listing.gallery.map((g) => g.url)].filter((u): u is string => !!u);
   const place = listingPlace(listing);
+  const heading = (section: ListingSection) => sectionTitle(listing.sectionTitles, section);
   const mapQuery = `${listing.name}, ${listing.address || place}`;
 
   const eventTypes = vertical.slug === "wedding" ? WEDDING_EVENT_TYPES : [];
@@ -164,13 +165,13 @@ export default async function ListingDetailPage({ params }: Props) {
             <Gallery name={listing.name} images={images} />
 
             {listing.videos.length > 0 && (
-              <Section title="Videos">
+              <Section title={heading("videos")}>
                 <Videos name={listing.name} videos={listing.videos} />
               </Section>
             )}
 
             {listing.about && (
-              <Section title="About">
+              <Section title={heading("about")}>
                 <ReadMore text={listing.about} />
               </Section>
             )}
@@ -183,7 +184,7 @@ export default async function ListingDetailPage({ params }: Props) {
             )}
 
             {(listing.services.length > 0 || listing.serviceGroups.length > 0 || (!listing.packages.length && listing.includedServices.length > 0)) && (
-              <Section title="Services">
+              <Section title={heading("services")}>
                 <div className="flex flex-col gap-7">
                   {listing.services.length > 0 && (
                     <ExpandableList limit={SERVICE_LIMIT} moreLabel="Show more" className={SERVICE_GRID} items={serviceRows(listing.services)} />
@@ -201,13 +202,13 @@ export default async function ListingDetailPage({ params }: Props) {
             )}
 
             {listing.artist && (
-              <Section title="Meet your artist">
+              <Section title={heading("artist")}>
                 <ArtistProfile artist={listing.artist} />
               </Section>
             )}
 
             {listing.quickInfo.length > 0 && (
-              <Section title="Quick Information">
+              <Section title={heading("quickInfo")}>
                 <dl className="grid grid-cols-2 gap-3 xl:grid-cols-3">
                   {listing.quickInfo.map((item) => (
                     <div key={item.label} className="rounded-xl border border-line bg-surface px-4 py-3">
@@ -220,19 +221,19 @@ export default async function ListingDetailPage({ params }: Props) {
             )}
 
             {listing.thingsToKnow.length > 0 && (
-              <Section title="Things to know">
+              <Section title={heading("thingsToKnow")}>
                 <ThingsToKnow items={listing.thingsToKnow} />
               </Section>
             )}
 
             {listing.faqs.length > 0 && (
-              <Section title="Questions people ask">
+              <Section title={heading("faqs")}>
                 <Faqs faqs={listing.faqs} />
               </Section>
             )}
 
             {(listing.reviews.length > 0 || listing.googleRating !== null) && (
-              <Section title="Reviews">
+              <Section title={heading("reviews")}>
                 <ReviewsSummary listing={listing} />
               </Section>
             )}
@@ -243,7 +244,7 @@ export default async function ListingDetailPage({ params }: Props) {
               </Section>
             )}
 
-            <Section title="Location">
+            <Section title={heading("location")}>
               <div className="flex max-w-md items-start gap-3 rounded-2xl border border-line bg-white p-5 shadow-[0px_4px_8px_0px_rgba(0,0,0,0.06)]">
                 <MapPin className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                 <div>
@@ -262,7 +263,7 @@ export default async function ListingDetailPage({ params }: Props) {
             </Section>
 
             {similar.length > 0 && (
-              <Section title="Similar vendors">
+              <Section title={heading("similar")}>
                 <SimilarVendors items={similar} href={(slug) => listingPath(vertical.slug, category.slug, slug)} />
               </Section>
             )}

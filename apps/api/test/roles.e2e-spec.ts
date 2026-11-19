@@ -123,6 +123,25 @@ describe('Admin roles, users, profile and lead follow-up (e2e)', () => {
     await admin.post('/api/admin/notifications/test-email').send({}).expect(403);
   });
 
+  it('lets only editors delete a lead, for good', async () => {
+    const projects = (await http().get('/api/projects?pageSize=1').expect(200)).body as Paginated<ProjectSummary>;
+    const { id } = (await http()
+      .post('/api/enquiries/project')
+      .send({ projectId: projects.items[0]?.id, name: `Spam ${run}`, mobile: '9876500000', agreed: true })
+      .expect(201)).body as ProjectEnquiryResult;
+    const leadsNamed = async (q: string) => ((await as(superCookie).get(`/api/admin/enquiries?q=${q}`).expect(200)).body as Paginated<Enquiry>).items;
+
+    await as(cookies.view!).delete(`/api/admin/enquiries/${id}`).expect(403);
+    await as(cookies.analyst!).delete(`/api/admin/enquiries/${id}`).expect(403);
+    await as(cookies.admin!).delete(`/api/admin/enquiries/${id}`).expect(204);
+    expect(await leadsNamed(`spam ${run}`)).toEqual([]);
+    expect((await pool.query('select 1 from enquiries where id = $1', [id])).rowCount).toBe(0);
+    await as(cookies.admin!).delete(`/api/admin/enquiries/${id}`).expect(404);
+    await as(cookies.admin!).delete('/api/admin/enquiries/not-a-uuid').expect(400);
+    // The other lead is untouched.
+    expect((await leadsNamed(`lead ${run}`)).map((e) => e.id)).toEqual([leadId]);
+  });
+
   it('saves slot pricing (Super Admin)', async () => {
     const pricing = { categories: { 'wedding-venues': 30000 }, realEstate: 30000 };
     const saved = (await as(superCookie).patch('/api/admin/settings').send({ pricing }).expect(200)).body as AdminSettings;

@@ -13,6 +13,7 @@ import {
 } from "@nsb/shared";
 import { type DetailsDraft, detailsFromDraft } from "@/components/admin/listing-fields";
 import { emptyProfile, type ProfileDraft, profileFromDraft } from "@/components/admin/profile-sections-editor";
+import { type SectionTitlesDraft, sectionTitlesFromDraft } from "@/components/admin/section-titles-editor";
 import { groupsFromDraft, type ServiceGroupDraft } from "@/components/admin/service-groups-editor";
 
 /** The form's steps, as in the NSB Live Demo admin. */
@@ -24,7 +25,7 @@ const BASICS_FIELDS = new Set(["categoryId", "subId", "name", "area", "locality"
 export function stepOfError(path: string): number {
   const key = path.split(".")[0]!;
   if (BASICS_FIELDS.has(key)) return 0;
-  if (key === "coverImageUrl" || key === "gallery" || key === "videos") return 1;
+  if (key === "coverImageUrl" || key === "gallery" || key === "videos" || path === "sectionTitles.videos") return 1;
   if (key === "status" || key === "isFeatured") return 3;
   if (key === "slug") return 4;
   return 2;
@@ -75,6 +76,8 @@ export interface ListingDraft {
   tags: string[];
   /** Meet your artist, FAQ, Service area and Included in services. */
   profile: ProfileDraft;
+  /** The admin's own section headings. */
+  sectionTitles: SectionTitlesDraft;
 }
 
 /** What every step gets. `values` is the part of the form state the step reads (see sameStepProps). */
@@ -115,7 +118,7 @@ export function listingProblems({
 
 /** What the API gets. Call it once listingProblems finds nothing. */
 export function listingBody(
-  { values, groups, details, quickInfo, gallery, videos, tags, profile }: ListingDraft,
+  { values, groups, details, quickInfo, gallery, videos, tags, profile, sectionTitles }: ListingDraft,
   {
     listing,
     categoryId,
@@ -144,7 +147,8 @@ export function listingBody(
     googleReviewCount: values.googleReviewCount.trim() ? Number(values.googleReviewCount) : null,
     googleMapsUrl: values.googleMapsUrl.trim() || null,
     gallery,
-    videos: videos.map((v) => ({ ...v, url: v.url.trim() })).filter((v) => v.url),
+    videos: videos.map(({ title, ...v }) => ({ ...v, url: v.url.trim(), ...(title?.trim() ? { title: title.trim() } : {}) })).filter((v) => v.url),
+    sectionTitles: sectionTitlesFromDraft(sectionTitles),
     ...(profileSections ? profileFromDraft(profile) : emptyProfile()),
     // A form listing saves its answers; its saved quick info is left as it was.
     ...(fields ? { details: detailsFromDraft(fields, details) } : { quickInfo: quickInfo.filter((r) => r.label.trim() || r.value.trim()) }),
@@ -153,7 +157,7 @@ export function listingBody(
 
 /** The card the site would show, from the form as it stands. `category` is the sub-category, or else the category. */
 export function listingPreview(
-  { values, groups, details, quickInfo, gallery }: Omit<ListingDraft, "videos" | "tags" | "profile">,
+  { values, groups, details, quickInfo, gallery }: Omit<ListingDraft, "videos" | "tags" | "profile" | "sectionTitles">,
   { listing, category, fields }: { listing?: AdminListing; category?: AdminCategory; fields: readonly ListingField[] | null },
 ): ListingSummary {
   const shownInfo = fields ? listingDetailsToQuickInfo(fields, detailsFromDraft(fields, details)) : quickInfo.filter((r) => r.label.trim() && r.value.trim());

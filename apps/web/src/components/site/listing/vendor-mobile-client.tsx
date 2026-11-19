@@ -386,6 +386,9 @@ export function AboutText({ text }: { text: string }) {
 
 /* ---------- Videos ---------- */
 
+/** A reel card's label: the admin's title, or "Video 2" / "Short 1" counted within its kind. */
+const reelLabel = (clip: { short: boolean; label: string | null }, n: number) => clip.label ?? `${clip.short ? "Short" : "Video"} ${n}`;
+
 /** Video thumbnails in a swipeable row of tall tiles; a tap opens the full-screen player. */
 export function Reels({ name, videos }: { name: string; videos: ListingVideo[] }) {
   const [viewing, setViewing] = useState<number | null>(null);
@@ -402,7 +405,7 @@ export function Reels({ name, videos }: { name: string; videos: ListingVideo[] }
             <span className="vm-pl">
               <Play className="size-4 fill-current" aria-hidden />
             </span>
-            <span className="vm-rt">{clip.short ? `Short ${++shortNo}` : `Video ${++videoNo}`}</span>
+            <span className="vm-rt">{reelLabel(clip, clip.short ? ++shortNo : ++videoNo)}</span>
           </button>
         ))}
       </div>

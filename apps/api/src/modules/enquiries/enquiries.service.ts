@@ -320,6 +320,12 @@ export class EnquiriesService implements OnModuleInit, OnModuleDestroy {
     return toEnquiry(row, project?.type ?? null);
   }
 
+  /** Deletes an enquiry for good; it leaves the leads, the counts and the export. */
+  async remove(id: string): Promise<void> {
+    const [row] = await this.db.delete(enquiries).where(eq(enquiries.id, id)).returning({ id: enquiries.id });
+    if (!row) throw new NotFoundException('Enquiry not found');
+  }
+
   async markAllRead(): Promise<UnreadCount> {
     await this.db.update(enquiries).set({ readAt: sql`now()` }).where(isNull(enquiries.readAt));
     return { unread: 0 };

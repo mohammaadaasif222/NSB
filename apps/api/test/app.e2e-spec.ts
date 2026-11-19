@@ -196,7 +196,7 @@ describe('NSB API (e2e)', () => {
     const detail = async () => (await http().get(`/api/listings/${slug}`).expect(200)).body as ListingDetail;
 
     // A listing saved before these fields shows none of the sections.
-    expect(await detail()).toMatchObject({ artist: null, faqs: [], serviceArea: null, includedServices: [] });
+    expect(await detail()).toMatchObject({ artist: null, faqs: [], serviceArea: null, includedServices: [], sectionTitles: {} });
 
     const artist = {
       name: 'Ritika Sharma',
@@ -219,13 +219,21 @@ describe('NSB API (e2e)', () => {
       thingsToKnow: [{ title: 'Booking', text: 'Book 2 to 3 months ahead.' }],
     };
     await patch({ packages: [{ ...extras.packages[0], price: -1 }] }).expect(400);
+    await patch({ sectionTitles: { notASection: 'Hi' } }).expect(400);
+    await patch({ videos: [{ kind: 'video', url: 'https://youtu.be/abcdefghijk', title: 'x'.repeat(41) }] }).expect(400);
     await patch({ artist, faqs, serviceArea: 'Noida and Greater Noida', includedServices: ['Hairstyling'], ...extras }).expect(200);
     expect(await detail()).toMatchObject({ artist, faqs, serviceArea: 'Noida and Greater Noida', includedServices: ['Hairstyling'], ...extras });
+
+    // Section headings and video card titles; a blank heading is dropped.
+    const videos = (await detail()).videos.map((v, i) => (i === 0 ? { ...v, title: 'Airbrush look' } : v));
+    await patch({ videos, sectionTitles: { videos: 'Studio tour and bridal looks', faqs: '  ' } }).expect(200);
+    expect(await detail()).toMatchObject({ videos, sectionTitles: { videos: 'Studio tour and bridal looks' } });
 
     // Cards don't carry the profile sections.
     const card = ((await http().get(`/api/listings?category=${category.slug}`).expect(200)).body as Paginated<ListingDetail>).items.find((l) => l.slug === slug)!;
     expect(card).not.toHaveProperty('artist');
     expect(card).not.toHaveProperty('packages');
+    expect(card).not.toHaveProperty('sectionTitles');
 
     const cleared = { packages: [], packagesTitle: null, packagesNote: null, serviceAreaTitle: null, serviceAreaChips: [], serviceAreaNote: null, thingsToKnow: [] };
     await patch({ artist: null, faqs: [], serviceArea: '', includedServices: [], ...cleared, packagesTitle: '' }).expect(200);
