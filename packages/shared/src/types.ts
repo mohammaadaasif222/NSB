@@ -120,6 +120,8 @@ export interface ListingReview {
   rating: number;
   text: string;
   reviewDate: string | null;
+  /** e.g. Wedding or Sangeet; null when not given. */
+  eventType: string | null;
   source: ReviewSource;
   isVerified: boolean;
   createdAt: string;

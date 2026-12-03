@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useMemo, useState } from "react";
-import { type AdminCategory, type AdminListing, hasProfileSections, LISTING_FORMS, listingFormFor, type ListingVideo, type QuickInfoItem } from "@nsb/shared";
+import { type AdminCategory, type AdminListing, hasProfileSections, LISTING_FORMS, listingFormFor, type ListingReview, type ListingVideo, type QuickInfoItem } from "@nsb/shared";
 import { Button } from "@/components/admin/form";
 import { useSessionUploads } from "@/components/admin/image-upload";
 import { type DetailsDraft, draftFromDetails } from "@/components/admin/listing-fields";
@@ -20,6 +20,9 @@ import { MediaStep } from "./steps/media-step";
 import { SeoStep } from "./steps/seo-step";
 import { SlotStep } from "./steps/slot-step";
 import { StepErrors, StepNav } from "@/components/admin/step-nav";
+
+/** One empty list for a new listing, so the memoised details step is not re-rendered by a fresh []. */
+const NO_REVIEWS: ListingReview[] = [];
 
 /** Where the listing is filed: a sub-category, or a top-level category. */
 function useCategoryChoice(categories: AdminCategory[], listing?: AdminListing) {
@@ -172,6 +175,8 @@ export function ListingForm({
           setSectionTitles={setSectionTitles}
           trackUpload={trackUpload}
           maxUploadBytes={maxUploadBytes}
+          listingId={listing?.id ?? null}
+          reviews={listing?.reviews ?? NO_REVIEWS}
         />
         <SlotStep hidden={step !== 3} values={values} set={set} sub={sub} listing={listing} />
         <SeoStep hidden={step !== 4} values={values} errors={errors} set={set} top={top} sub={sub} setSlugEdited={setSlugEdited} />

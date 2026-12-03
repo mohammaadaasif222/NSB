@@ -14,12 +14,17 @@ import { ServiceIcon } from "@/components/site/listing/service-icon";
 import { SaveShare } from "@/components/site/listing/vendor-mobile-client";
 import { Videos } from "@/components/site/listing/videos";
 import { VendorMobile } from "@/components/site/listing/vendor-mobile";
+import { isVenueCategory } from "@/components/site/venue/venue-data";
+import { VenuePage } from "@/components/site/venue/venue-page";
 import { api } from "@/lib/api";
 import { getCategory, getListing, listingPath } from "@/lib/catalog";
 import { CATEGORY_PAGES_ENABLED, COMING_SOON_METADATA } from "@/lib/flags";
 import { getSiteSettings, whatsappHref } from "@/lib/site-settings";
 
-/** Vendor profile — one template for every listing, laid out after the ezweddingz venue page. */
+/**
+ * Vendor profile. Wedding Venues have their own template (VenuePage); every other category uses the
+ * one below, laid out after the ezweddingz venue page.
+ */
 
 type Props = PageProps<"/[vertical]/[category]/[listing]">;
 
@@ -92,8 +97,10 @@ const mapsUrl = (query: string) => `https://www.google.com/maps/search/?api=1&qu
 
 export default async function ListingDetailPage({ params }: Props) {
   const [{ listing, category, vertical }, { whatsapp }] = await Promise.all([load(params), getSiteSettings()]);
-  const similar = await similarListings(category.slug, listing.id);
   const chatHref = whatsapp ? whatsappHref(whatsapp, listing.name) : null;
+  if (isVenueCategory(vertical.slug, category.slug)) return <VenuePage listing={listing} whatsappHref={chatHref} />;
+
+  const similar = await similarListings(category.slug, listing.id);
   const images = [listing.coverImageUrl, ...listing.gallery.map((g) => g.url)].filter((u): u is string => !!u);
   const place = listingPlace(listing);
   const heading = (section: ListingSection) => sectionTitle(listing.sectionTitles, section);

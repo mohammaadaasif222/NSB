@@ -150,8 +150,8 @@ describe('NSB API (e2e)', () => {
     const add = (body: object) => http().post(`/api/admin/listings/${listing.id}/reviews`).set('Cookie', cookie).send(body);
     await add({ authorName: 'Bad', rating: 6, source: 'google' }).expect(400);
     await add({ authorName: 'Bad', rating: 4, source: 'twitter' }).expect(400);
-    const first = (await add({ authorName: 'Priya S.', rating: 5, text: 'Lovely venue', reviewDate: '2026-09-01', source: 'google' }).expect(201)).body;
-    expect(first).toMatchObject({ authorName: 'Priya S.', rating: 5, isVerified: true, source: 'google' });
+    const first = (await add({ authorName: 'Priya S.', rating: 5, text: 'Lovely venue', reviewDate: '2026-09-01', eventType: 'Wedding', source: 'google' }).expect(201)).body;
+    expect(first).toMatchObject({ authorName: 'Priya S.', rating: 5, isVerified: true, source: 'google', eventType: 'Wedding' });
     await add({ authorName: 'Rohit', rating: 4, source: 'customer', isVerified: false }).expect(201);
     expect((await card()).rating).toEqual({ average: 4.5, count: 2, source: 'reviews' });
 

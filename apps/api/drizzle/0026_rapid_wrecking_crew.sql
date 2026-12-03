@@ -1,0 +1,1 @@
+ALTER TABLE "listing_reviews" ADD COLUMN "event_type" text;

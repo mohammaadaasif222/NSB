@@ -45,6 +45,9 @@ export interface CategoryListingForm {
   subcategories: Record<string, readonly ListingField[]>;
 }
 
+/** The Wedding › Wedding Venues sub-category, which has its own vendor page and admin review cards. */
+export const WEDDING_VENUES_SLUG = 'wedding-venues';
+
 const R = { required: true } as const;
 const H = { highlight: true } as const;
 

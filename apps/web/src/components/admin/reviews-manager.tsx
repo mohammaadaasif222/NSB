@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { BadgeCheck, Pencil, Star, Trash2 } from "lucide-react";
-import { type ListingReview, REVIEW_SOURCES, type ReviewInput, type ReviewSource } from "@nsb/shared";
+import { type ListingReview, REVIEW_SOURCES, type ReviewInput, type ReviewSource, WEDDING_EVENT_TYPES } from "@nsb/shared";
 import { adminClient } from "@/lib/admin-client";
 import { Button, Field, IconButton, Select, TextArea, TextInput, Toggle } from "./form";
 import { useAdminAction } from "./use-admin-action";
@@ -14,12 +14,14 @@ interface Draft {
   rating: string;
   text: string;
   reviewDate: string;
+  eventType: string;
   source: ReviewSource;
   isVerified: boolean;
 }
 
-const EMPTY: Draft = { authorName: "", rating: "5", text: "", reviewDate: "", source: "google", isVerified: true };
-const toDraft = (r: ListingReview): Draft => ({ ...r, rating: String(r.rating), reviewDate: r.reviewDate ?? "" });
+const EMPTY: Draft = { authorName: "", rating: "5", text: "", reviewDate: "", eventType: "", source: "google", isVerified: true };
+const toDraft = (r: ListingReview): Draft => ({ ...r, rating: String(r.rating), reviewDate: r.reviewDate ?? "", eventType: r.eventType ?? "" });
+const EVENT_OPTIONS_ID = "review-event-options";
 
 /**
  * A listing's reviews, added by hand: copy real reviews from the vendor's Google profile, or add
@@ -43,7 +45,7 @@ export function ReviewsManager({ listingId, initial }: { listingId: string; init
   async function save(e: { preventDefault(): void; stopPropagation(): void }) {
     e.preventDefault();
     e.stopPropagation();
-    const body: ReviewInput = { ...draft, rating: Number(draft.rating), reviewDate: draft.reviewDate || null };
+    const body: ReviewInput = { ...draft, rating: Number(draft.rating), reviewDate: draft.reviewDate || null, eventType: draft.eventType.trim() || null };
     const result = await run(
       () =>
         editing === "new"
@@ -68,7 +70,7 @@ export function ReviewsManager({ listingId, initial }: { listingId: string; init
   const form = (
     // A <div> with an explicit submit handler: nested <form> elements are not allowed in HTML.
     <div className="flex flex-col gap-3 rounded-md border border-zinc-200 bg-zinc-50 p-3" onKeyDown={(e) => e.key === "Enter" && e.target instanceof HTMLInputElement && void save(e)}>
-      <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1.4fr]">
+      <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1.4fr_1.4fr]">
         <Field label="Reviewer name *" error={errors.authorName}>
           <TextInput value={draft.authorName} maxLength={80} onChange={(e) => set("authorName", e.target.value)} invalid={!!errors.authorName} />
         </Field>
@@ -83,6 +85,14 @@ export function ReviewsManager({ listingId, initial }: { listingId: string; init
         </Field>
         <Field label="Date of review" error={errors.reviewDate}>
           <TextInput type="date" value={draft.reviewDate} onChange={(e) => set("reviewDate", e.target.value)} />
+        </Field>
+        <Field label="Event" hint="e.g. Wedding, Sangeet" error={errors.eventType}>
+          <TextInput value={draft.eventType} maxLength={60} list={EVENT_OPTIONS_ID} onChange={(e) => set("eventType", e.target.value)} invalid={!!errors.eventType} />
+          <datalist id={EVENT_OPTIONS_ID}>
+            {WEDDING_EVENT_TYPES.filter((t) => t !== "Other").map((t) => (
+              <option key={t} value={t} />
+            ))}
+          </datalist>
         </Field>
       </div>
       <Field label="Review" error={errors.text}>
@@ -117,7 +127,7 @@ export function ReviewsManager({ listingId, initial }: { listingId: string; init
 
   return (
     <div className="flex flex-col gap-3">
-      {reviews.length === 0 && editing === null && <p className="text-sm text-zinc-500">No reviews yet. The listing page shows a Reviews section once you add one.</p>}
+      {reviews.length === 0 && editing === null && <p className="text-sm text-zinc-500">No reviews yet. Reviews you add here show on the listing page as guest review cards.</p>}
       <ul className="flex flex-col gap-2">
         {reviews.map((r) =>
           editing === r.id ? (
@@ -135,6 +145,7 @@ export function ReviewsManager({ listingId, initial }: { listingId: string; init
                   {r.isVerified && <BadgeCheck className="size-4 text-emerald-600" aria-label="Verified" />}
                   <span className="text-xs font-normal text-zinc-500">
                     {SOURCE_LABELS[r.source]}
+                    {r.eventType && ` · ${r.eventType}`}
                     {r.reviewDate && ` · ${r.reviewDate}`}
                   </span>
                 </p>

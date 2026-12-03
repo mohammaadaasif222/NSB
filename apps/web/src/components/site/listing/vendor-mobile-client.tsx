@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import { Check, ChevronLeft, ChevronRight, ImageIcon, Play } from "lucide-react";
-import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import type { ListingVideo } from "@nsb/shared";
 import { todayInIndia } from "@nsb/shared/client";
 import { Honeypot, honeypotValue } from "../honeypot";
 import { useModalBehaviour } from "../use-modal-behaviour";
+import { useSavedVendor, sharePage } from "./saved-vendors";
 import { type EnquiryErrors, sendEnquiry } from "./send-enquiry";
 import { parseClips, thumb, VideoViewer } from "./videos";
 
@@ -285,67 +286,15 @@ function PhotoSlider({ name, images, start, onClose }: { name: string; images: s
 
 /* ---------- Save, share, read more ---------- */
 
-const SAVED_KEY = "nsb:saved-vendors";
-const SAVED_EVENT = "nsb:saved-change";
-
-/** The saved list as stored (a string, so React can compare snapshots); "[]" when storage is blocked. */
-function savedSnapshot(): string {
-  try {
-    return localStorage.getItem(SAVED_KEY) ?? "[]";
-  } catch {
-    return "[]";
-  }
-}
-
-function parseSaved(raw: string): string[] {
-  try {
-    const v: unknown = JSON.parse(raw);
-    return Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Follows saves from this tab and from other tabs. */
-function subscribeSaved(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(SAVED_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(SAVED_EVENT, onChange);
-  };
-}
-
 /** Save (remembered in this browser) and Share (the phone's share sheet, else the link is copied). */
 export function SaveShare({ slug, name }: { slug: string; name: string }) {
-  const stored = useSyncExternalStore(subscribeSaved, savedSnapshot, () => "[]");
-  // Storage blocked: the heart still toggles for this visit.
-  const [fallback, setFallback] = useState<boolean | null>(null);
-  const saved = fallback ?? parseSaved(stored).includes(slug);
+  const { saved, toggle } = useSavedVendor(slug);
   const [copied, setCopied] = useState(false);
 
-  function toggle() {
-    const next = !saved;
-    try {
-      const rest = parseSaved(savedSnapshot()).filter((s) => s !== slug);
-      localStorage.setItem(SAVED_KEY, JSON.stringify(next ? [...rest, slug] : rest));
-      window.dispatchEvent(new Event(SAVED_EVENT));
-    } catch {
-      setFallback(next);
-    }
-  }
-
   async function share() {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: name, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      // Share sheet dismissed, or the clipboard is unavailable.
+    if ((await sharePage(name)) === "copied") {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
   }
 
