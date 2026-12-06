@@ -2,10 +2,11 @@
 
 import { type Dispatch, memo, type SetStateAction } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { type AdminCategory, MAX_LISTING_TAGS, type QuickInfoItem, type ResolvedListingForm } from "@nsb/shared";
+import { type AdminCategory, type ListingReview, MAX_LISTING_TAGS, type QuickInfoItem, type ResolvedListingForm, WEDDING_VENUES_SLUG } from "@nsb/shared";
 import { Button, Field, IconButton, TextArea, TextInput } from "@/components/admin/form";
 import { DetailsSection, type DetailsDraft, FormSection } from "@/components/admin/listing-fields";
 import { type ProfileDraft, ProfileSectionsEditor } from "@/components/admin/profile-sections-editor";
+import { ReviewsManager } from "@/components/admin/reviews-manager";
 import { SectionTitlesEditor, type SectionTitlesDraft } from "@/components/admin/section-titles-editor";
 import { type ServiceGroupDraft, ServiceGroupsEditor } from "@/components/admin/service-groups-editor";
 import { TagPicker } from "@/components/admin/tag-picker";
@@ -43,6 +44,8 @@ export const DetailsStep = memo(function DetailsStep({
   setSectionTitles,
   trackUpload,
   maxUploadBytes,
+  listingId,
+  reviews,
 }: ListingStepProps<(typeof KEYS)[number]> & {
   form: ResolvedListingForm | null;
   structured: boolean;
@@ -67,6 +70,9 @@ export const DetailsStep = memo(function DetailsStep({
   /** For package photos. */
   trackUpload: (url: string) => void;
   maxUploadBytes: number;
+  /** The saved listing's id; null while adding a listing, which has no reviews yet. */
+  listingId: string | null;
+  reviews: ListingReview[];
 }) {
   const setInfo = (i: number, patch: Partial<QuickInfoItem>) => setQuickInfo((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const setDetail = (key: string, value: DetailsDraft[string]) => setDraft((d) => ({ ...d, [key]: value }));
@@ -193,6 +199,13 @@ export const DetailsStep = memo(function DetailsStep({
             <TextInput type="url" inputMode="url" value={values.googleMapsUrl} placeholder="https://maps.app.goo.gl/…" onChange={(e) => set("googleMapsUrl", e.target.value)} invalid={!!errors.googleMapsUrl} />
           </Field>
         </div>
+        {/* Guest review cards: the Wedding Venues page shows these in its Guest Reviews section. */}
+        {sub?.slug === WEDDING_VENUES_SLUG &&
+          (listingId ? (
+            <ReviewsManager listingId={listingId} initial={reviews} />
+          ) : (
+            <p className="text-xs text-zinc-500">Save the listing first, then add its guest reviews here.</p>
+          ))}
       </FormSection>
     </div>
   );

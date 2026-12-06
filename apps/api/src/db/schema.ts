@@ -209,6 +209,8 @@ export const listingReviews = pgTable(
     rating: integer('rating').notNull(),
     text: text('text').notNull().default(''),
     reviewDate: date('review_date', { mode: 'string' }),
+    /** The guest's function, e.g. Wedding or Sangeet; null on older reviews. */
+    eventType: text('event_type'),
     source: text('source').$type<ReviewSource>().notNull(),
     isVerified: boolean('is_verified').notNull().default(true),
     createdAt: createdAt(),

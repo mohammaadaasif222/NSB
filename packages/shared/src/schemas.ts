@@ -425,6 +425,8 @@ const reviewFields = z.object({
   text: z.string().trim().max(2000),
   /** When the review was written (from Google, or when the customer gave it). */
   reviewDate: blankAsNull(z.iso.date()),
+  /** The guest's function, e.g. Wedding or Sangeet, shown beside the date. */
+  eventType: blankAsNull(z.string().trim().max(60)),
   source: z.enum(REVIEW_SOURCES),
   /** Shows a "Verified" badge: NSB has checked the review is real. */
   isVerified: z.boolean(),
@@ -433,6 +435,7 @@ const reviewFields = z.object({
 export const reviewInputSchema = reviewFields.extend({
   text: reviewFields.shape.text.default(''),
   reviewDate: reviewFields.shape.reviewDate.default(null),
+  eventType: reviewFields.shape.eventType.default(null),
   isVerified: reviewFields.shape.isVerified.default(true),
 });
 export type ReviewInput = z.infer<typeof reviewInputSchema>;

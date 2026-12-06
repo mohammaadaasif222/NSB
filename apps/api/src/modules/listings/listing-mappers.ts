@@ -58,6 +58,7 @@ export const toReview = (r: ReviewRow): ListingReview => ({
   rating: r.rating,
   text: r.text,
   reviewDate: r.reviewDate,
+  eventType: r.eventType,
   source: r.source,
   isVerified: r.isVerified,
   createdAt: r.createdAt.toISOString(),
