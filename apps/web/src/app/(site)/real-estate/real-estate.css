@@ -1439,11 +1439,11 @@ h3.re-pth {
 .re-dv small {
   color: var(--re-mute);
 }
-.re details {
+.re-w details {
   border-bottom: 1px solid var(--re-line);
   padding: 2px 0;
 }
-.re details summary {
+.re-w details summary {
   cursor: pointer;
   list-style: none;
   display: flex;
@@ -1453,19 +1453,19 @@ h3.re-pth {
   font-weight: 700;
   font-size: 15px;
 }
-.re details summary::-webkit-details-marker {
+.re-w details summary::-webkit-details-marker {
   display: none;
 }
-.re details summary::after {
+.re-w details summary::after {
   content: "+";
   color: var(--re-blue);
   font-size: 20px;
   line-height: 1;
 }
-.re details[open] summary::after {
+.re-w details[open] summary::after {
   content: "–";
 }
-.re details p {
+.re-w details p {
   margin: 0 0 14px;
   color: var(--re-mute);
   font-size: 14px;
@@ -1787,7 +1787,7 @@ button.re-pl4::after {
 }
 @media (max-width: 600px) {
   :root:has(.re-search) {
-    --site-header-h: calc(57px + env(safe-area-inset-top, 0px));
+    --site-header-h: calc(52px + env(safe-area-inset-top, 0px));
   }
   :root:has(.re-search) .nsb-hd .bar {
     grid-template-rows: 38px;
@@ -2220,4 +2220,84 @@ button.re-pl4::after {
   .re-dv .nt {
     font-size: 12px;
   }
+}
+
+/* The phone page's short lead form (real-esatate-details-page-mobile.html), in a bottom sheet. */
+.re-cf h3 {
+  /* The dialog sits outside .pm, so Poppins (loaded there) may be missing: Jakarta stands in. */
+  font-family: var(--font-poppins, var(--font-jakarta)), Poppins, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: #0b0b3b;
+}
+.re-cf .ps {
+  margin: 4px 0 16px;
+  font-size: 13.5px;
+}
+.re-cf .re-fl .t {
+  color: #0b0b3b;
+  font-size: 13px;
+}
+.re-cf .re-in {
+  min-height: 50px;
+  border-color: #e6e6ec;
+  border-radius: 12px;
+  background: #f4f4f7;
+}
+.re-cf .re-in:focus {
+  border-color: #2410d6;
+  box-shadow: 0 0 0 1px #2410d6;
+  background: #f4f4f7;
+}
+.re-cf .re-ph {
+  gap: 8px;
+}
+.re-cf .re-ph span {
+  display: grid;
+  place-items: center;
+  min-width: 54px;
+  border: 1px solid #e6e6ec;
+  border-radius: 12px;
+  background: #f4f4f7;
+  color: #0b0b3b;
+}
+.re-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.re-days label {
+  padding: 7px 16px;
+  border: 1px solid #e6e6ec;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b0b3b;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.re-days label:has(:checked) {
+  border-color: #2410d6;
+  background: #2410d6;
+  color: #fff;
+}
+.re-days label:has(:focus-visible) {
+  outline: 2px solid #2410d6;
+  outline-offset: 2px;
+}
+.re-days input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.re-cf .re-cf-b {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  background: #2410d6;
+  font-size: 15px;
+}
+.re-cf p.re-cf-n {
+  margin-top: 12px;
+  text-align: center;
 }

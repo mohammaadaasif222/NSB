@@ -5,6 +5,7 @@ import { type CategoryRef, formatInr, type ListingDetail, type ListingPackage, t
 import { cormorant, manrope } from "@/lib/fonts";
 import { initialsOf } from "@/lib/format";
 import { listingPath } from "@/lib/catalog";
+import { ExpandableList } from "./expandable";
 import { ReviewsSummary } from "./reviews";
 import { HighlightIcon, TrainingIcon } from "./profile-icons";
 import { ServiceIcon } from "./service-icon";
@@ -46,6 +47,9 @@ const STAR = (
 );
 
 /** Unique names, ignoring case: the first spelling wins. */
+/** Packages shown before "View all". */
+const PACKAGE_LIMIT = 3;
+
 const uniqueNames = (names: string[]) => names.filter((n, i) => names.findIndex((m) => m.toLowerCase() === n.toLowerCase()) === i);
 
 /** Chips, as under "Included in services" in the design. */
@@ -214,13 +218,18 @@ export function VendorMobile({
           <section className="vm-sec">
             <h2>{listing.packagesTitle || "Packages"}</h2>
             {listing.packagesNote ? <p className="vm-lead">{listing.packagesNote}</p> : <div className="vm-mt12" />}
-            <div className={listing.packages.length > 3 ? "vm-pkv is-scroll" : "vm-pkv"}>
-              <div>
-                {listing.packages.map((pkg, i) => (
-                  <PackageRow key={`${pkg.name}-${i}`} pkg={pkg} image={pkg.imageUrl ?? photo(row++)} />
-                ))}
-              </div>
-            </div>
+            {/* The first three packages, then "View all": the list grows with the page instead of
+                scrolling inside the card, so swiping past it never gets stuck. */}
+            <ExpandableList
+              as="div"
+              className="vm-pkv"
+              toggleClassName="vm-link"
+              limit={PACKAGE_LIMIT}
+              moreLabel={`View all ${listing.packages.length} packages`}
+              items={listing.packages.map((pkg, i) => (
+                <PackageRow key={`${pkg.name}-${i}`} pkg={pkg} image={pkg.imageUrl ?? photo(row++)} />
+              ))}
+            />
             {includedWithPackages.length > 0 && (
               <>
                 <div className="vm-h4">Included in services</div>

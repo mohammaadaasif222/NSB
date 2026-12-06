@@ -20,14 +20,31 @@ export function ReadMore({ text }: { text: string }) {
   );
 }
 
-/** Shows the first `limit` items with a "View All (n)" toggle (or `moreLabel`). */
-export function ExpandableList({ items, limit, className, moreLabel }: { items: ReactNode[]; limit: number; className?: string; moreLabel?: string }) {
+/**
+ * Shows the first `limit` items with a "View All (n)" toggle (or `moreLabel`).
+ * `as` picks the list element (`div` for rows that are not list items); `toggleClassName` restyles the button.
+ */
+export function ExpandableList({
+  items,
+  limit,
+  className,
+  moreLabel,
+  as: List = "ul",
+  toggleClassName = toggleClass,
+}: {
+  items: ReactNode[];
+  limit: number;
+  className?: string;
+  moreLabel?: string;
+  as?: "ul" | "div";
+  toggleClassName?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <ul className={className}>{open ? items : items.slice(0, limit)}</ul>
+      <List className={className}>{open ? items : items.slice(0, limit)}</List>
       {items.length > limit && (
-        <button type="button" onClick={() => setOpen(!open)} className={toggleClass}>
+        <button type="button" onClick={() => setOpen(!open)} className={toggleClassName}>
           {open ? "Show less" : (moreLabel ?? `View All (${items.length})`)}
         </button>
       )}

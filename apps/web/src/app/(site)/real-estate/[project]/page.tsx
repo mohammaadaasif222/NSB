@@ -169,7 +169,7 @@ export default async function ProjectPage({ params }: Props) {
             updated={monthYear.format(new Date(p.updatedAt))}
             initials={initials}
             lead={lead}
-            ad={<AdStrip ad={realEstateAd} />}
+            ad={realEstateAd}
           />
         </div>
 

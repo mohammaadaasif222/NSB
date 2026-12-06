@@ -354,25 +354,6 @@
   margin: 0;
   padding: 0;
 }
-/* more than 3 packages: the list scrolls inside the card and fades at the bottom (Makeup-Vendor-Page.html) */
-.vm-pkv.is-scroll {
-  max-height: 440px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin: 0 -18px;
-  padding: 0 18px 8px;
-  scrollbar-width: thin;
-  scrollbar-color: #c9cce0 transparent;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
-}
-.vm-pkv.is-scroll::-webkit-scrollbar {
-  width: 4px;
-}
-.vm-pkv.is-scroll::-webkit-scrollbar-thumb {
-  background: #c9cce0;
-  border-radius: 4px;
-}
 .vm-pk {
   display: grid;
   grid-template-columns: 78px 1fr;
@@ -383,7 +364,7 @@
 .vm-pk.no-img {
   grid-template-columns: 1fr;
 }
-.vm-pkv > div:first-child > .vm-pk:first-child,
+.vm-pkv > .vm-pk:first-child,
 .vm-h4 + .vm-pk {
   border-top: 0;
   padding-top: 4px;
@@ -1116,97 +1097,13 @@
   color: var(--muted);
   font-size: 12px;
 }
-.vm-pkv > div > .vm-pk:first-child {
+.vm-pkv > .vm-pk:first-child {
   border-top: 0;
   padding-top: 4px;
 }
 /* service area small print */
 .vm-small {
   margin: 12px 0 0 !important;
-}
-
-/*
- * Footer on the vendor page's phone layout: the design's white card on the grey page
- * (Makeup-Vendor-Page.html). Same links and settings as everywhere else; only the look changes.
- */
-@media (max-width: 639.98px) {
-  body:has(.vm) {
-    background: #edeff3;
-  }
-  body:has(.vm) .nsb-footer {
-    --ft-mute: #6a7088;
-    --ft-line: #dde0e9;
-    --ft-blue: #1a06d2;
-    margin: 26px 16px 0;
-    padding: 22px 20px 18px;
-    border: 1px solid var(--ft-line);
-    border-radius: 24px;
-    box-shadow: 0 10px 30px rgba(26, 6, 210, 0.1);
-  }
-  body:has(.vm) .nsb-footer .ft-w {
-    padding-inline: 0;
-  }
-  body:has(.vm) .nsb-footer .fgrid {
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 0 14px;
-    padding-block: 0;
-  }
-  body:has(.vm) .nsb-footer .footer-logo {
-    display: none;
-  }
-  body:has(.vm) .nsb-footer .fb,
-  body:has(.vm) .nsb-footer nav[aria-label="Help and legal"] {
-    grid-column: 1 / -1;
-  }
-  body:has(.vm) .nsb-footer .chk {
-    gap: 8px;
-    margin: 0;
-    font-size: 13.5px;
-  }
-  body:has(.vm) .nsb-footer .chk li::before {
-    color: var(--ft-blue);
-    font-weight: 800;
-    margin-right: 6px;
-  }
-  body:has(.vm) .nsb-footer .fph {
-    display: block;
-    margin: 14px 0 22px;
-    font-size: 16px;
-    font-weight: 800;
-  }
-  body:has(.vm) .nsb-footer .fgrid nav {
-    margin-bottom: 22px;
-  }
-  body:has(.vm) .nsb-footer .fgrid h4 {
-    margin: 0 0 12px;
-    color: #0f0a66;
-    font-size: 15.5px;
-    font-weight: 700;
-  }
-  body:has(.vm) .nsb-footer .fl {
-    gap: 11px;
-  }
-  body:has(.vm) .nsb-footer .fl li,
-  body:has(.vm) .nsb-footer .fl span {
-    font-size: 13.5px;
-  }
-  body:has(.vm) .nsb-footer .fbot {
-    flex-direction: column;
-    gap: 16px;
-    margin: 0 -20px;
-    width: auto;
-    padding: 20px 20px 0;
-    font-size: 12.5px;
-  }
-  body:has(.vm) .nsb-footer .soc {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-  }
-  body:has(.vm) .nsb-footer .fbot > span {
-    max-width: 100%;
-    text-align: center;
-  }
 }
 
 /* Very narrow phones (e.g. 280px folds): a tighter booking bar so the price stays whole. */
@@ -1222,87 +1119,5 @@
   .vm-wa {
     width: 42px;
     height: 42px;
-  }
-}
-
-/*
- * Header on the vendor page's phone layout, as in Makeup-Vendor-Page.html: on the grey page, a
- * smaller logo, a round location pin (the area's name once one is chosen), a plain menu icon,
- * and a white search box. Same header and behaviour as everywhere else; only the look changes.
- */
-@media (max-width: 600px) {
-  :root:has(.vm) {
-    --site-header-h: calc(100px + env(safe-area-inset-top, 0px));
-  }
-  body:has(.vm) .nsb-hd {
-    --hd-line: #dde0e9;
-    background: #edeff3;
-    border-bottom: 0;
-    box-shadow: none;
-  }
-  body:has(.vm) .nsb-hd .bar {
-    grid-template-rows: 38px 40px;
-    gap: 8px;
-    padding-block: 10px 4px;
-  }
-  body:has(.vm) .nsb-hd .logo img {
-    height: 34px;
-    mix-blend-mode: multiply;
-  }
-  body:has(.vm) .nsb-hd .loc {
-    margin-right: 0;
-  }
-  body:has(.vm) .nsb-hd .lb {
-    height: 38px;
-    min-width: 38px;
-    justify-content: center;
-    padding: 0 12px 0 10px;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-  body:has(.vm) .nsb-hd .lb svg:first-child {
-    width: 18px;
-    height: 18px;
-    color: #e00606;
-  }
-  /* No chevron; with no location chosen, the pin alone in a circle. */
-  body:has(.vm) .nsb-hd .lb svg:last-child {
-    display: none;
-  }
-  body:has(.vm) .nsb-hd .loc[data-empty] .lb {
-    width: 38px;
-    padding: 0;
-  }
-  body:has(.vm) .nsb-hd .loc[data-empty] .lb span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  body:has(.vm) .nsb-hd .mn {
-    width: 34px;
-    border: 0;
-  }
-  body:has(.vm) .nsb-hd .mn svg {
-    stroke-width: 2.4;
-  }
-  body:has(.vm) .nsb-hd .sb {
-    height: 40px;
-    gap: 8px;
-    padding: 0 12px;
-    border-radius: 12px;
-    background: #fff;
-    border-color: var(--hd-line);
-  }
-  body:has(.vm) .nsb-hd .sb > svg {
-    width: 17px;
-    height: 17px;
-    color: #1a06d2;
-  }
-  body:has(.vm) .nsb-hd .sb input {
-    font-size: 16px; /* 16px stops iOS zooming into the field */
   }
 }

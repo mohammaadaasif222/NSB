@@ -8,6 +8,7 @@ import { opensPhotoList, PhotoList, PhotoViewer } from "@/components/site/photo-
 import { useModalBehaviour } from "@/components/site/use-modal-behaviour";
 import { priceText, sqftText } from "./format";
 import { BuildingArt } from "./project-art";
+import { ProjectImage } from "./project-image";
 import { type LeadTarget, LeadButton } from "./lead-dialog";
 
 /** Grid placement for 1–4 photos; five or more use the default 2×2 + 4 layout. */
@@ -60,7 +61,7 @@ export function ProjectGallery({ name, photos, tags }: { name: string; photos: s
         <div className="re-gal">
           {shown.map((url, i) => (
             <figure key={`${url}-${i}`} style={places ? ({ "--gc": places[i]![0], "--gr": places[i]![1] } as CSSProperties) : undefined}>
-              <Image src={url} alt={i === 0 ? name : ""} fill fetchPriority={i === 0 ? "high" : "auto"} sizes={i === 0 ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 640px) 100vw, 25vw"} />
+              <ProjectImage src={url} alt={i === 0 ? name : ""} fill fetchPriority={i === 0 ? "high" : "auto"} sizes={i === 0 ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 640px) 100vw, 25vw"} />
               <button type="button" className="open" onClick={() => show(i)} aria-label={`Open photo ${i + 1} of ${photos.length}`} />
               {i === 0 && tags}
             </figure>
@@ -201,7 +202,7 @@ export function FloorPlans({ configurations, lead }: { configurations: ProjectCo
       {plan ? (
         <button type="button" className="re-fr" onClick={() => setZoom(true)} aria-label={`View the ${current.title} ${mode.toUpperCase()} plan larger`}>
           <span className="im">
-            <Image src={plan} alt={`${current.title} ${mode.toUpperCase()} floor plan`} fill sizes="(max-width: 960px) 100vw, 800px" />
+            <ProjectImage src={plan} alt={`${current.title} ${mode.toUpperCase()} floor plan`} fill sizes="(max-width: 960px) 100vw, 800px" />
           </span>
           <span className="zm">⤢ View larger</span>
         </button>

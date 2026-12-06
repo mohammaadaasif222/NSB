@@ -7,6 +7,7 @@ import { Honeypot, honeypotValue } from "../honeypot";
 import { useModalBehaviour } from "../use-modal-behaviour";
 import { type EnquiryErrors, sendEnquiry } from "./send-enquiry";
 import "./enquiry-dialog.css";
+import "../sheet.css";
 
 /** The listing a card's button enquires about. */
 interface EnquiryTarget {
@@ -87,8 +88,8 @@ function EnquiryDialog({ listing, wedding, onClose }: { listing: EnquiryTarget; 
     );
 
   return (
-    <div className="eq-mo" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={dialog} className="eq-md" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
+    <div className="eq-mo nsb-sheet-mo" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={dialog} className="eq-md nsb-sheet" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
         <div className="eq-hd">
           <h2 id={`${id}-title`}>
             Enquire now

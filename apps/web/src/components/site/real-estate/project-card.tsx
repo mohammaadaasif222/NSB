@@ -5,6 +5,7 @@ import { projectPath } from "@/lib/catalog";
 import { priceText, sqftText } from "./format";
 import { LeadButton } from "./lead-dialog";
 import { BuildingArt } from "./project-art";
+import { ProjectImage } from "./project-image";
 import { SaveButton, ShortsRow } from "./listing-widgets";
 
 /** A project on the listing page, as in the NSB Live Demo. */
@@ -14,7 +15,7 @@ export function ProjectCard({ project: p, eager = false }: { project: ProjectSum
     <article className="re-card">
       <div className="re-img">
         <Link href={href} className="re-cover" aria-label={p.name} tabIndex={-1}>
-          {p.coverImageUrl ? <Image src={p.coverImageUrl} alt={p.name} fill sizes="(max-width: 640px) 100vw, 310px" loading={eager ? "eager" : "lazy"} /> : <BuildingArt />}
+          {p.coverImageUrl ? <ProjectImage src={p.coverImageUrl} alt={p.name} fill sizes="(max-width: 640px) 100vw, 310px" loading={eager ? "eager" : "lazy"} /> : <BuildingArt />}
         </Link>
         {/* Only the badges the admin sets; the possession status is shown under the name. */}
         {(p.isPremium || p.isFeatured) && (

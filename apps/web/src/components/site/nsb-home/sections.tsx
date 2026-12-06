@@ -1,4 +1,4 @@
-import Image, { getImageProps } from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import type { Category, HomeCard, ListingCounts } from "@nsb/shared";
 import { locationPlace, type SiteLocation } from "@/lib/location";

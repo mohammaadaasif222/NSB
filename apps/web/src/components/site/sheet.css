@@ -1,0 +1,55 @@
+/*
+ * Phones: every popup opens as a bottom sheet, as in real-esatate-details-page-mobile.html.
+ * Put .nsb-sheet-mo on the backdrop and .nsb-sheet on the panel inside it; wider screens keep
+ * each popup's own look. The classes are doubled to win over the popups' own rules, whatever
+ * order the stylesheets load in.
+ */
+@media (max-width: 639.98px) {
+  .nsb-sheet-mo.nsb-sheet-mo {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    background: rgba(11, 11, 59, 0.55);
+  }
+  .nsb-sheet.nsb-sheet {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 480px;
+    max-height: 92dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 22px 22px 0 0;
+    /* Room for the home indicator; the panel's own padding stays as it is. */
+    border-bottom: env(safe-area-inset-bottom, 0px) solid transparent;
+    box-shadow: 0 -10px 40px rgba(11, 11, 59, 0.18);
+    animation: nsb-sheet-up 0.22s ease-out;
+  }
+  /* The grab handle. */
+  .nsb-sheet.nsb-sheet::before {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: #e6e6ec;
+    content: "";
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 639.98px) and (prefers-reduced-motion: reduce) {
+  .nsb-sheet.nsb-sheet {
+    animation: none;
+  }
+}
+@keyframes nsb-sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}

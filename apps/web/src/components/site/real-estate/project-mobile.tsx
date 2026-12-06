@@ -1,12 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
-import { PROJECT_TYPE_LABELS, type ProjectDetail } from "@nsb/shared";
+import type { ReactNode } from "react";
+import { PROJECT_TYPE_LABELS, type ProjectDetail, type RealEstateAd } from "@nsb/shared";
 import { poppins } from "@/lib/fonts";
 import { projectPath } from "@/lib/catalog";
 import { priceText, sqftText } from "./format";
 import { LeadButton, type LeadTarget } from "./lead-dialog";
 import { BuildingArt } from "./project-art";
+import { ProjectImage } from "./project-image";
 import { BrokerRera, CopyButton, FloorPlanCards, HeroGallery, ReadMore, SectionTabs, ShowMore, type VideoTile, VideoTiles } from "./project-mobile-client";
 import "./project-mobile.css";
 
@@ -104,12 +104,14 @@ const NEAR_ICONS: [RegExp, string][] = [
 const nearIcon = (text: string) => NEAR_ICONS.find(([re]) => re.test(text))?.[1] ?? "📍";
 
 /** Highlight card colours, cycling. */
+/* Highlight card colours, for the hidden Highlights section.
 const HL_COLORS = [
   ["#3b2fe0", "#0b0b3b"],
   ["#0e7490", "#1e3a8a"],
   ["#7c3aed", "#2410d6"],
   ["#1d4ed8", "#0b0b3b"],
 ];
+*/
 
 export interface ProjectMobileProps {
   project: ProjectDetail;
@@ -123,14 +125,49 @@ export interface ProjectMobileProps {
   updated: string;
   initials: string;
   lead: Omit<LeadTarget, "source">;
-  /** The admin's ad banner, after the floor plans. */
-  ad: ReactNode;
+  /** The admin's ad (Admin › Real Estate › Sponsors & ads), after the floor plans; null shows the demo. */
+  ad: RealEstateAd | null;
+}
+
+/**
+ * The ad as the phone sample draws it: a light card with a label, a name and a line of text.
+ * Until an admin saves one, the demo shows; switched off, nothing does.
+ */
+function AdCard({ ad }: { ad: RealEstateAd | null }) {
+  if (ad && !ad.enabled) return null;
+  const external = !!ad && /^https?:\/\//.test(ad.link);
+  const text = ad ? ad.text : "Premium living & smart real estate investment";
+  return (
+    <div className="pm-adw">
+      <a
+        className="pm-ad"
+        href={ad ? ad.link || "#" : "#"}
+        aria-label={`Advertisement: ${ad ? ad.title : "properties in Noida"}`}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer sponsored" } : {})}
+      >
+        <div>
+          {ad ? (
+            <b>{ad.title}</b>
+          ) : (
+            <>
+              <small>Properties in Noida</small>
+              <b>Wealth Clinic</b>
+            </>
+          )}
+          {text && <span>{text}</span>}
+        </div>
+        <em>AD</em>
+      </a>
+    </div>
+  );
 }
 
 export function ProjectMobile({ project: p, range, rate, emi, min, faqs, videos, specs, updated, initials, lead, ad }: ProjectMobileProps) {
   const a = p.advertiser;
   const isBroker = p.advertiserType === "broker";
   const place = `${p.locality}, ${p.area}`;
+  // Highlights are hidden for now (see below). Blank entries would draw empty cards.
+  // const highlights = p.highlights.map((h) => h.trim()).filter(Boolean);
   const sizeList = p.configurations.map((c) => c.superArea).filter((n): n is number => !!n);
   const sizes = sizeList.length
     ? Math.min(...sizeList) === Math.max(...sizeList)
@@ -219,7 +256,7 @@ export function ProjectMobile({ project: p, range, rate, emi, min, faqs, videos,
 
   return (
     <div className={`pm ${poppins.variable}`}>
-      <HeroGallery name={p.name} photos={p.photos} jumps={jumps} />
+      <HeroGallery name={p.name} subtitle={`By ${p.builder} · ${place}`} photos={p.photos} jumps={jumps} />
 
       <div className="pm-sec pm-title">
         <div className="pm-badges">
@@ -267,11 +304,13 @@ export function ProjectMobile({ project: p, range, rate, emi, min, faqs, videos,
 
       <SectionTabs tabs={tabs} />
 
-      {p.highlights.length > 0 && (
+      {/* Highlights: hidden for now (not in the phone sample). To bring back, uncomment this, `highlights`
+          `HL_COLORS` above and the CSSProperties import.
+      {highlights.length > 0 && (
         <div className="pm-sec">
           <h2>{p.name} Highlights</h2>
           <div className="pm-hs">
-            {p.highlights.map((h, i) => {
+            {highlights.map((h, i) => {
               const [from, to] = HL_COLORS[i % HL_COLORS.length]!;
               return (
                 <div key={`${h}-${i}`} className="pm-hl" style={{ "--a": from, "--b": to } as CSSProperties}>
@@ -283,6 +322,7 @@ export function ProjectMobile({ project: p, range, rate, emi, min, faqs, videos,
           </div>
         </div>
       )}
+      */}
 
       <div className="pm-sec" id="m-ov">
         <h2>Overview</h2>
@@ -309,7 +349,7 @@ export function ProjectMobile({ project: p, range, rate, emi, min, faqs, videos,
         </div>
       )}
 
-      <div className="pm-adw">{ad}</div>
+      <AdCard ad={ad} />
 
       {p.amenities.length > 0 && (
         <div className="pm-sec" id="m-am">
@@ -414,7 +454,7 @@ export function ProjectMobile({ project: p, range, rate, emi, min, faqs, videos,
           <div className="pm-sim">
             {p.similar.map((s) => (
               <Link key={s.id} href={projectPath(s.slug)} className="pm-sc">
-                <div className="pm-sci">{s.coverImageUrl ? <Image src={s.coverImageUrl} alt="" fill sizes="200px" /> : <BuildingArt />}</div>
+                <div className="pm-sci">{s.coverImageUrl ? <ProjectImage src={s.coverImageUrl} alt="" fill sizes="200px" /> : <BuildingArt />}</div>
                 <b>{s.name}</b>
                 <span>
                   {s.locality}, {s.area}

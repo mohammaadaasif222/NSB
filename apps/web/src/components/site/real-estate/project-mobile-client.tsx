@@ -9,6 +9,7 @@ import { useModalBehaviour } from "../use-modal-behaviour";
 import { priceText, sqftText } from "./format";
 import { LeadButton, type LeadTarget } from "./lead-dialog";
 import { BuildingArt } from "./project-art";
+import { ProjectImage } from "./project-image";
 
 /** The interactive parts of the project page's phone layout (real-esatate-details-page-mobile.html). */
 
@@ -41,11 +42,24 @@ function Lightbox({ onClose, children, zoomable = false }: { onClose: () => void
 
 /* ---------- top: photos, the buttons over them, and the jump pills ---------- */
 
-export function HeroGallery({ name, photos, jumps }: { name: string; photos: string[]; jumps: { id: string; label: string }[] }) {
+/** How far down the page the buttons over the photos become a solid bar with the name (the sample's 180px). */
+const SOLID_AT = 180;
+
+export function HeroGallery({ name, subtitle, photos, jumps }: { name: string; subtitle: string; photos: string[]; jumps: { id: string; label: string }[] }) {
   const router = useRouter();
   const [slide, setSlide] = useState(0);
   const [saved, setSaved] = useState(false);
   const [jump, setJump] = useState(0);
+  const [solid, setSolid] = useState(false);
+
+  // Past the photos, the bar sticks to the top over the site header, as in the phone sample.
+  // A passive listener; React skips the render while the value stays the same.
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > SOLID_AT);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   async function share() {
     try {
@@ -67,19 +81,22 @@ export function HeroGallery({ name, photos, jumps }: { name: string; photos: str
           photos.map((src, i) => (
             <div key={`${src}-${i}`} className="pm-sl">
               {/* Lazy with a high priority on the first: the desktop gallery is in the page too. */}
-              <Image src={src} alt={`${name}, photo ${i + 1}`} fill sizes="(max-width: 480px) 100vw, 480px" fetchPriority={i === 0 ? "high" : "auto"} />
+              <ProjectImage src={src} alt={`${name}, photo ${i + 1}`} fill sizes="(max-width: 480px) 100vw, 480px" fetchPriority={i === 0 ? "high" : "auto"} />
             </div>
           ))
         )}
       </div>
 
-      <div className="pm-bar">
+      <div className={`pm-bar${solid ? " is-solid" : ""}`}>
         <button type="button" className="pm-ib" aria-label="Back" onClick={() => (window.history.length > 1 ? router.back() : router.push("/real-estate"))}>
           <svg {...ICON}>
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <span className="pm-bt" />
+        <span className="pm-bt" aria-hidden={!solid}>
+          <b>{name}</b>
+          <small>{subtitle}</small>
+        </span>
         <button type="button" className="pm-ib" aria-label="Share" onClick={share}>
           <svg {...ICON}>
             <circle cx="18" cy="5" r="3" />
@@ -286,7 +303,8 @@ export function VideoTiles({ videos }: { videos: VideoTile[] }) {
       <div className="pm-shorts">
         {tiles.map((v, i) => (
           <button key={`${v.id}-${i}`} type="button" className="pm-sh" onClick={() => setPlaying(i)} aria-label={`Play ${v.title}`}>
-            <Image src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" fill sizes="170px" />
+            {/* hqdefault is 4:3 with black bands round a 16:9 video, which the tall tile keeps; mqdefault is 16:9 without them. */}
+            <Image src={`https://i.ytimg.com/vi/${v.id}/${v.short ? "hqdefault" : "mqdefault"}.jpg`} alt="" fill sizes="170px" />
             <span className="pm-shb">{v.short ? "SHORT" : "VIDEO"}</span>
             <span className="pm-shp">
               <svg viewBox="0 0 24 24" aria-hidden>
@@ -333,8 +351,9 @@ const groupOf = (title: string) => {
 const sizes = (n: number) => `${n} ${n === 1 ? "Size" : "Sizes"}`;
 
 /**
- * Plans by BHK, as swipeable cards with the 3D / 2D switch (shown when both exist). A plan opens
- * zoomable; the buttons ask for the price sheet or a callback about that plan.
+ * Plans by BHK, as swipeable cards with the 3D / 2D switch and the size chips, as in the phone
+ * sample (both always shown; a view no plan has is greyed out). A plan opens zoomable; the
+ * buttons ask for the price sheet or a callback about that plan.
  */
 export function FloorPlanCards({ configurations, possession, lead }: { configurations: ProjectConfiguration[]; possession: string; lead: Omit<LeadTarget, "source"> }) {
   const has3d = configurations.some((c) => c.plan3dUrl);
@@ -359,17 +378,24 @@ export function FloorPlanCards({ configurations, possession, lead }: { configura
     <>
       <div className="pm-fhead">
         <h2>Floor Plans and Pricing</h2>
-        {has3d && has2d && (
+        {(has3d || has2d) && (
           <div className="pm-seg2" role="group" aria-label="Plan view">
             {(["3d", "2d"] as const).map((m) => (
-              <button key={m} type="button" className={mode === m ? "on" : undefined} aria-pressed={mode === m} onClick={() => setMode(m)}>
+              <button
+                key={m}
+                type="button"
+                className={mode === m ? "on" : undefined}
+                aria-pressed={mode === m}
+                disabled={!(m === "3d" ? has3d : has2d)}
+                onClick={() => setMode(m)}
+              >
                 {m.toUpperCase()}
               </button>
             ))}
           </div>
         )}
       </div>
-      {groups.length > 1 && (
+      {configurations.length > 0 && (
         <div className="pm-fchips">
           <button type="button" className={group === "all" ? "on" : undefined} onClick={() => pick("all")}>
             All<small>{sizes(configurations.length)}</small>
@@ -391,7 +417,7 @@ export function FloorPlanCards({ configurations, possession, lead }: { configura
             <div key={`${c.title}-${i}`} className="pm-fcd">
               {plan ? (
                 <button type="button" className={`pm-fim${shownMode === "2D" ? " is-2d" : ""}`} onClick={() => setZoom(plan)} aria-label={`Zoom ${c.title} floor plan`}>
-                  <Image src={plan} alt={`${c.title} ${shownMode} floor plan`} fill sizes="(max-width: 480px) 72vw, 340px" />
+                  <ProjectImage src={plan} alt={`${c.title} ${shownMode} floor plan`} fill sizes="(max-width: 480px) 72vw, 340px" />
                   <span className="pm-t3">{shownMode}</span>
                   <span className="pm-zh">Zoom</span>
                 </button>
@@ -410,16 +436,11 @@ export function FloorPlanCards({ configurations, possession, lead }: { configura
                     {rate && <small className="pm-frt">{rate}</small>}
                   </div>
                 </div>
-                {c.superArea && (
+                {/* One area, as in the sample: the super (built-up) area, else the carpet area. */}
+                {(c.superArea || c.carpetArea) && (
                   <div className="pm-fa2">
-                    <span>Super area</span>
-                    <b>{sqftText(c.superArea)}</b>
-                  </div>
-                )}
-                {c.carpetArea && (
-                  <div className="pm-fa2">
-                    <span>Carpet area</span>
-                    <b>{sqftText(c.carpetArea)}</b>
+                    <span>{c.superArea ? "Built-up area" : "Carpet area"}</span>
+                    <b>{sqftText((c.superArea ?? c.carpetArea)!)}</b>
                   </div>
                 )}
                 <div className="pm-fbt">

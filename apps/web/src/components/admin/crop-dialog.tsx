@@ -178,6 +178,7 @@ function CropDialogSession({ file, onDone, onCancel, allowOriginal = true }: Cro
                 }}
                 className="max-h-full max-w-full"
               >
+                {/* eslint-disable-next-line @next/next/no-img-element -- the cropper reads the raw local upload (a blob: URL), which next/image cannot serve */}
                 <img
                   ref={imageRef}
                   src={src}

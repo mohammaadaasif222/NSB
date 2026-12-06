@@ -49,7 +49,7 @@ export function SiteFooter({ categories, footer }: { categories: Category[]; foo
       <div className="ft-w fgrid">
         <div className="fb">
           <Link className="footer-logo" href="/" aria-label="Noida Super Bazaar home">
-            <Image src={LOGO} alt="" width={99} height={50} />
+            <Image src={LOGO} alt="" width={98} height={50} />
           </Link>
           <ul className="chk">
             <li>Trusted hyperlocal platform for Noida</li>

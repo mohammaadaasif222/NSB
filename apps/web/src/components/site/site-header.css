@@ -2,6 +2,8 @@
 :root {
   /* Height of the sticky header, for sticky bars and scroll offsets below it. */
   --site-header-h: calc(73px + env(safe-area-inset-top, 0px));
+  /* Phones: the page colour behind every site page, the header and the footer card. */
+  --site-bg: #edeff3;
 }
 @media (max-width: 960px) {
   :root {
@@ -10,7 +12,13 @@
 }
 @media (max-width: 600px) {
   :root {
-    --site-header-h: calc(109px + env(safe-area-inset-top, 0px));
+    --site-header-h: calc(100px + env(safe-area-inset-top, 0px));
+  }
+}
+/* Phones: every site page sits on the same grey (body:has(.nsb-hd) keeps the admin out of it). */
+@media (max-width: 639.98px) {
+  body:has(.nsb-hd) {
+    background: var(--site-bg);
   }
 }
 
@@ -111,6 +119,28 @@
 .nsb-hd .lg:hover {
   background: var(--hd-blue);
   color: #fff;
+}
+
+/* Location menu: a dropdown under the button; on phones a bottom sheet (sheet.css, below). */
+.loc-mo {
+  display: contents;
+}
+/* Single classes, so sheet.css's phone rules win over them. */
+.loc-mn {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--hd-line);
+  border-radius: 14px;
+  background: var(--hd-bg);
+  text-align: left;
+  box-shadow: 0 24px 44px -22px rgba(15, 23, 42, 0.35);
+}
+.loc-t {
+  display: none;
 }
 
 /* Search dropdown under the box. */
@@ -312,10 +342,16 @@
   }
 }
 
-/* Phones: a compact app bar. */
+/*
+ * Phones: a compact app bar on the grey page (Makeup-Vendor-Page.html): a smaller logo, a round
+ * location pin (the area's name once one is chosen), a plain menu icon and a white search box.
+ * Heights here match --site-header-h.
+ */
 @media (max-width: 600px) {
   .nsb-hd {
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --hd-line: #dde0e9;
+    background: var(--site-bg);
+    border-bottom: 0;
   }
   .nsb-hd .hw {
     padding: 0 16px;
@@ -323,32 +359,53 @@
   .nsb-hd .bar {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: 38px 42px;
-    gap: 10px 8px;
-    padding-block: 8px 10px;
+    grid-template-rows: 38px 40px;
+    gap: 8px;
+    padding-block: 10px 4px;
   }
   .nsb-hd .sb {
     grid-column: 1 / -1;
-    height: 42px;
-    border-radius: 999px;
+    height: 40px;
+    gap: 8px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .nsb-hd .sb > svg {
+    width: 17px;
+    height: 17px;
+    color: #1a06d2;
   }
   .nsb-hd .sb input {
-    font-size: 16px;
+    font-size: 16px; /* 16px stops iOS zooming into the field */
   }
   .nsb-hd .loc {
     min-width: 0;
     display: flex;
     justify-content: flex-end;
-    margin-left: 0;
+    margin: 0;
   }
   .nsb-hd .lb {
     max-width: 100%;
-    padding: 8px 10px;
-    gap: 5px;
+    height: 38px;
+    min-width: 38px;
+    justify-content: center;
+    padding: 0 12px 0 10px;
+    gap: 6px;
     font-size: 13px;
+    font-weight: 700;
   }
   .nsb-hd .lb svg {
     flex: none;
+  }
+  .nsb-hd .lb svg:first-child {
+    width: 18px;
+    height: 18px;
+    color: #e00606;
+  }
+  /* No chevron; with no location chosen, the pin alone in a circle. */
+  .nsb-hd .lb svg:last-child {
+    display: none;
   }
   .nsb-hd .lb span {
     min-width: 0;
@@ -356,8 +413,21 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .nsb-hd .loc[data-empty] .lb {
+    width: 38px;
+    padding: 0;
+  }
+  .nsb-hd .loc[data-empty] .lb span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .nsb-hd .logo img {
-    height: 36px;
+    height: 34px;
+    mix-blend-mode: multiply;
   }
   /* Login lives in the menu on phones. */
   .nsb-hd .lg {
@@ -365,5 +435,54 @@
   }
   .nsb-hd .mn {
     display: grid;
+    width: 34px;
+    border: 0;
+  }
+  .nsb-hd .mn svg {
+    stroke-width: 2.4;
+  }
+}
+
+/* Phones: the location menu as a bottom sheet with a title and roomy rows. */
+@media (max-width: 639.98px) {
+  .nsb-hd .loc-mn {
+    min-width: 0;
+    padding: 24px 16px 16px;
+    border-width: 0 0 env(safe-area-inset-bottom, 0px);
+  }
+  .nsb-hd .loc-t {
+    display: block;
+    margin: 0 0 8px 12px;
+    color: var(--hd-ink);
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .nsb-hd .loc-mn [role="menuitemradio"] {
+    padding-block: 14px;
+    font-size: 15px;
+  }
+}
+
+/*
+ * Details pages (a wedding vendor, a real estate project) have no header search: the location and
+ * menu move to the right, and the header heights (--site-header-h) drop the search row.
+ */
+:root:has(.vm, .pm) .nsb-hd .sb {
+  display: none;
+}
+:root:has(.vm, .pm) .nsb-hd .loc {
+  margin-left: auto;
+}
+@media (max-width: 960px) {
+  :root:has(.vm, .pm) {
+    --site-header-h: calc(71px + env(safe-area-inset-top, 0px));
+  }
+}
+@media (max-width: 600px) {
+  :root:has(.vm, .pm) {
+    --site-header-h: calc(52px + env(safe-area-inset-top, 0px));
+  }
+  :root:has(.vm, .pm) .nsb-hd .bar {
+    grid-template-rows: 38px;
   }
 }

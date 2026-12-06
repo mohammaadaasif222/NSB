@@ -22,7 +22,7 @@ export async function SiteHeader({ location }: { location: SiteLocation | null }
     <header className={`nsb-hd ${jakarta.variable}`}>
       <div className="hw bar">
         <Link className="logo" href="/" aria-label="Noida Super Bazaar">
-          <Image src={LOGO} alt="Noida Super Bazaar" width={99} height={50} priority />
+          <Image src={LOGO} alt="Noida Super Bazaar" width={98} height={50} priority />
         </Link>
         <HeaderSearch categories={categories} />
         <LocationPicker current={location} />

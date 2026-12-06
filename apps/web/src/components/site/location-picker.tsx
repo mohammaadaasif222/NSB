@@ -6,6 +6,7 @@ import { Check, ChevronDown, MapPin } from "lucide-react";
 import { LISTING_AREAS } from "@nsb/shared/client";
 import { setSiteLocation } from "@/app/actions/location";
 import { LOCATION_COOKIE, LOCATION_PATH_COOKIE, locationLabel, sameLocation, type SiteLocation } from "@/lib/location";
+import "./sheet.css";
 
 /**
  * Chooses the location for this page. The new choice shows at once (optimistic) while the cookie
@@ -50,7 +51,8 @@ function useForgetOtherPageLocation() {
 
 /**
  * Location menu for the site header, as in the NSB Live Demo: Noida, Greater Noida or Greater
- * Noida West, plus All locations. Styled by site-header.css (.loc, .lb).
+ * Noida West, plus All locations. Styled by site-header.css (.loc, .lb, .loc-mn): a dropdown, and on
+ * phones a bottom sheet (sheet.css) over a backdrop that closes it.
  */
 export function LocationPicker({ current }: { current: SiteLocation | null }) {
   const { location, choose, pending } = useSiteLocation(current);
@@ -75,38 +77,47 @@ export function LocationPicker({ current }: { current: SiteLocation | null }) {
   return (
     // data-empty: no location chosen (the vendor page's phone header then shows the pin alone).
     <div ref={box} className={`loc relative ${pending ? "opacity-70" : ""}`} data-empty={location ? undefined : ""}>
-      <button type="button" className="lb" aria-haspopup="menu" aria-expanded={open} aria-controls={menuId} aria-busy={pending || undefined} onClick={() => setOpen((o) => !o)}>
+      <button
+        type="button"
+        className="lb"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-busy={pending || undefined}
+        onClick={() => setOpen((o) => !o)}
+      >
         <MapPin size={16} aria-hidden />
         <span>{label}</span>
         <ChevronDown size={14} aria-hidden />
       </button>
       {open && (
-        <div
-          id={menuId}
-          role="menu"
-          aria-label="Choose your location"
-          className="absolute top-[calc(100%+10px)] right-0 z-[60] min-w-[190px] rounded-[14px] border border-[#e5e7eb] bg-white p-1.5 text-left shadow-[0_24px_44px_-22px_rgba(15,23,42,.35)]"
-        >
-          {/* null is "All locations": listings from every area, mixed. */}
-          {[null, ...LISTING_AREAS].map((area) => {
-            const on = (location?.area ?? null) === area;
-            return (
-              <button
-                key={area ?? "all"}
-                type="button"
-                role="menuitemradio"
-                aria-checked={on}
-                onClick={() => {
-                  setOpen(false);
-                  choose(area ? { area } : null);
-                }}
-                className="flex w-full items-center gap-2 rounded-[9px] px-3 py-2.5 text-left text-sm font-medium text-ink hover:bg-brand-soft hover:text-brand aria-checked:bg-brand-soft aria-checked:text-brand"
-              >
-                <span className="flex-1">{area ?? locationLabel(null)}</span>
-                {on && <Check className="size-4 shrink-0" aria-hidden />}
-              </button>
-            );
-          })}
+        // The backdrop is phones only; elsewhere it is `display: contents` and the menu drops down.
+        <div className="loc-mo nsb-sheet-mo" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+          <div id={menuId} role="menu" aria-label="Choose your location" className="loc-mn nsb-sheet">
+            <p className="loc-t" aria-hidden>
+              Choose your location
+            </p>
+            {/* null is "All locations": listings from every area, mixed. */}
+            {[null, ...LISTING_AREAS].map((area) => {
+              const on = (location?.area ?? null) === area;
+              return (
+                <button
+                  key={area ?? "all"}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={on}
+                  onClick={() => {
+                    setOpen(false);
+                    choose(area ? { area } : null);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-[9px] px-3 py-2.5 text-left text-sm font-medium text-ink hover:bg-brand-soft hover:text-brand aria-checked:bg-brand-soft aria-checked:text-brand"
+                >
+                  <span className="flex-1">{area ?? locationLabel(null)}</span>
+                  {on && <Check className="size-4 shrink-0" aria-hidden />}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
@@ -114,7 +125,15 @@ export function LocationPicker({ current }: { current: SiteLocation | null }) {
 }
 
 /** "×" on a location chip: clears the location everywhere, optimistically. */
-export function ClearLocationButton({ current, className, children }: { current: SiteLocation | null; className?: string; children: ReactNode }) {
+export function ClearLocationButton({
+  current,
+  className,
+  children,
+}: {
+  current: SiteLocation | null;
+  className?: string;
+  children: ReactNode;
+}) {
   const { choose, pending } = useSiteLocation(current);
   return (
     <button type="button" className={className} disabled={pending} aria-busy={pending || undefined} onClick={() => choose(null)}>

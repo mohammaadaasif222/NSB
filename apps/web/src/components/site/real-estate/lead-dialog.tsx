@@ -2,10 +2,11 @@
 
 import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
 import type { ProjectEnquiryResult, ProjectLeadSource } from "@nsb/shared";
-import { BUY_WITHIN, todayInIndia } from "@nsb/shared/client";
+import { todayInIndia } from "@nsb/shared/client";
 import { postJson } from "@/lib/site-client";
 import { Honeypot, honeypotValue } from "../honeypot";
 import { useModalBehaviour } from "../use-modal-behaviour";
+import "../sheet.css";
 
 /** Who the visitor wants to reach, and which button they pressed. */
 export interface LeadTarget {
@@ -19,13 +20,14 @@ export interface LeadTarget {
 
 const LeadContext = createContext<(target: LeadTarget) => void>(() => {});
 
-const TITLES: Record<ProjectLeadSource, string> = {
-  "View Number": "View number",
-  "Site visit": "Schedule a site visit",
-  Callback: "Request a callback",
-  "Price sheet": "Request price sheet",
-  Brochure: "Download brochure",
-  Enquiry: "Enquire about this project",
+/** Each button's title, line and submit label, as in real-esatate-details-page-mobile.html. */
+const COPY: Record<ProjectLeadSource, [title: string, line: string, submit: string]> = {
+  "View Number": ["View contact number", "Enter your details to see the number.", "View Number"],
+  "Site visit": ["Schedule a site visit", "Pick a day and our team will confirm the timing.", "Request visit"],
+  Callback: ["Request a callback", "Our team will call you shortly.", "Request callback"],
+  "Price sheet": ["Get the price sheet", "Share your details and we will send it.", "Send request"],
+  Brochure: ["Download brochure", "Share your details to get the brochure.", "Get brochure"],
+  Enquiry: ["Enquire about this project", "Share your details and our team will contact you.", "Submit"],
 };
 
 /** Wraps a real estate page so any LeadButton on it opens the one View Number dialog. */
@@ -49,6 +51,23 @@ export function LeadButton({ className = "re-btn", children, ...target }: LeadTa
 }
 
 const MOBILE = /^[6-9]\d{9}$/;
+
+/** The site visit's preferred days. */
+const VISIT_DAYS = [
+  { value: "today", label: "Today" },
+  { value: "tomorrow", label: "Tomorrow" },
+  { value: "weekend", label: "This weekend" },
+] as const;
+
+/** A visit day as a date (YYYY-MM-DD, India time): this weekend is today on a weekend, else Saturday. */
+function visitDayDate(day: string, today: string) {
+  const date = new Date(`${today}T00:00:00Z`);
+  const weekday = date.getUTCDay();
+  const add = day === "tomorrow" ? 1 : day === "weekend" ? (weekday === 0 || weekday === 6 ? 0 : 6 - weekday) : 0;
+  date.setUTCDate(date.getUTCDate() + add);
+  return date.toISOString().slice(0, 10);
+}
+
 /** "9810012345" → "98100 12345". */
 const spaced = (phone: string) => `${phone.slice(0, 5)} ${phone.slice(5)}`;
 
@@ -57,8 +76,8 @@ function LeadDialog({ target, onClose }: { target: LeadTarget; onClose: () => vo
   const dialog = useModalBehaviour(onClose);
 
   return (
-    <div className="re-mo" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={dialog} className="re-md" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
+    <div className="re-mo nsb-sheet-mo" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={dialog} className="re-md nsb-sheet" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
         <button type="button" className="re-x" onClick={onClose} aria-label="Close">
           ×
         </button>
@@ -69,9 +88,9 @@ function LeadDialog({ target, onClose }: { target: LeadTarget; onClose: () => vo
 }
 
 /**
- * The demo's View Number form: dealer, name, phone, buying timeline, loan and site visit interest,
- * consent; a callback asks only name and mobile. Saved as a lead in Admin › Leads › Real Estate; the
- * visitor then sees the advertiser's number.
+ * The lead form from real-esatate-details-page-mobile.html, on every real estate page and screen:
+ * name and mobile, plus a preferred day for a site visit. Saved as a lead in Admin › Leads › Real
+ * Estate; the visitor then sees the advertiser's number.
  */
 function LeadForm({
   target,
@@ -87,12 +106,11 @@ function LeadForm({
   const id = useId();
   const nameInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
-  const [invalid, setInvalid] = useState<"name" | "mobile" | "visitDate" | null>(null);
+  const [invalid, setInvalid] = useState<"name" | "mobile" | null>(null);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<ProjectEnquiryResult | null>(null);
   // "Schedule a site visit" asks name, mobile and visit dates; the callbacks only name and mobile.
   const visit = target.source === "Site visit";
-  const short = target.source === "Callback" || visit;
   const today = todayInIndia();
 
   useEffect(() => {
@@ -114,12 +132,7 @@ function LeadForm({
       setInvalid("mobile");
       return setError("Enter a valid 10-digit mobile number.");
     }
-    const visitDate = String(form.get("visitDate") ?? "");
-    if (visit && (!visitDate || visitDate < today)) {
-      setInvalid("visitDate");
-      return setError(visitDate ? "Pick today or a later date." : "Pick your preferred visit date.");
-    }
-    if (!short && !form.get("agreed")) return setError("Please accept the Terms and Privacy Policy.");
+    const visitDate = visitDayDate(String(form.get("visitDay") ?? "today"), today);
     setError("");
     setPending(true);
     try {
@@ -128,12 +141,8 @@ function LeadForm({
         source: target.source,
         name,
         mobile,
-        isDealer: form.get("dealer") === "yes",
-        buyWithin: form.get("buyWithin") || undefined,
-        homeLoan: form.has("homeLoan"),
-        siteVisit: visit || form.has("siteVisit"),
+        siteVisit: visit,
         visitDate: visit ? visitDate : undefined,
-        altVisitDate: visit ? String(form.get("altVisitDate") ?? "") || undefined : undefined,
         agreed: true,
         website: honeypotValue(form),
       });
@@ -180,37 +189,20 @@ function LeadForm({
       </button>
     </div>
   ) : (
-    <form onSubmit={onSubmit} noValidate>
+    <form onSubmit={onSubmit} noValidate className="re-cf">
       <Honeypot />
-      <h3 id={titleId}>{TITLES[target.source]}</h3>
-      <p className="ps">
-        {visit
-          ? "Share your details and the dates that suit you to visit the project."
-          : `Share your details to ${target.projectId ? `view ${target.advertiser}’s number` : "get a call from the NSB team"}`}
-      </p>
-      {!short && (
-        <fieldset className="re-fl">
-          <legend className="t">Are you a property dealer?</legend>
-          <div className="re-op">
-            <label>
-              <input type="radio" name="dealer" value="yes" /> Yes
-            </label>
-            <label>
-              <input type="radio" name="dealer" value="no" defaultChecked /> No
-            </label>
-          </div>
-        </fieldset>
-      )}
+      <h3 id={titleId}>{COPY[target.source][0]}</h3>
+      <p className="ps">{COPY[target.source][1]}</p>
       <div className="re-fl">
         <label className="t" htmlFor={`${id}-name`}>
-          {visit ? "Full name" : "Name"}
+          Name
         </label>
         <input
           ref={nameInput}
           id={`${id}-name`}
           name="name"
           className="re-in"
-          placeholder="Your name"
+          placeholder="Your full name"
           maxLength={80}
           autoComplete="name"
           aria-invalid={invalid === "name" || undefined}
@@ -218,7 +210,7 @@ function LeadForm({
       </div>
       <div className="re-fl">
         <label className="t" htmlFor={`${id}-mobile`}>
-          {visit ? "Mobile number" : "Phone"}
+          Mobile number
         </label>
         <div className="re-ph">
           <span>+91</span>
@@ -229,60 +221,33 @@ function LeadForm({
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
-            placeholder="10-digit mobile number"
+            placeholder="10-digit number"
             aria-invalid={invalid === "mobile" || undefined}
           />
         </div>
       </div>
       {visit && (
-        <div className="re-fl2">
-          <div className="re-fl">
-            <label className="t" htmlFor={`${id}-visit`}>
-              Preferred visit date
-            </label>
-            <input id={`${id}-visit`} name="visitDate" className="re-in" type="date" min={today} required aria-invalid={invalid === "visitDate" || undefined} />
+        <fieldset className="re-fl">
+          <legend className="t">Preferred day</legend>
+          <div className="re-days">
+            {VISIT_DAYS.map((d) => (
+              <label key={d.value}>
+                <input type="radio" name="visitDay" value={d.value} defaultChecked={d.value === "today"} />
+                {d.label}
+              </label>
+            ))}
           </div>
-          <div className="re-fl">
-            <label className="t" htmlFor={`${id}-alt`}>
-              Preferred date <span className="font-normal">(optional)</span>
-            </label>
-            <input id={`${id}-alt`} name="altVisitDate" className="re-in" type="date" min={today} />
-          </div>
-        </div>
-      )}
-      {short ? (
-        <p className="re-cs">
-          By submitting, you agree to the <b>Terms</b> and <b>Privacy Policy</b>.
-        </p>
-      ) : (
-        <>
-          <fieldset className="re-fl">
-            <legend className="t">Planning to buy in?</legend>
-            <div className="re-op">
-              {BUY_WITHIN.map((w) => (
-                <label key={w}>
-                  <input type="radio" name="buyWithin" value={w} /> {w}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <label className="re-ck">
-            <input type="checkbox" name="homeLoan" /> I’m interested in a home loan
-          </label>
-          <label className="re-ck">
-            <input type="checkbox" name="siteVisit" defaultChecked={target.source !== "Price sheet"} /> I’m interested in site visits
-          </label>
-          <label className="re-ck">
-            <input type="checkbox" name="agreed" /> I agree to the <b>Terms</b> and <b>Privacy Policy</b>
-          </label>
-        </>
+        </fieldset>
       )}
       <p className="re-er" role="alert">
         {error}
       </p>
-      <button type="submit" className="re-btn" style={{ width: "100%", padding: 12 }} disabled={pending}>
-        {pending ? "Sending…" : target.source === "View Number" ? "View Number" : "Submit"}
+      <button type="submit" className="re-btn re-cf-b" disabled={pending}>
+        {pending ? "Sending…" : COPY[target.source][2]}
       </button>
+      <p className="re-cs re-cf-n">
+        We respect your privacy. By submitting, you agree to the <b>Terms</b> and <b>Privacy Policy</b>.
+      </p>
     </form>
   );
 }
