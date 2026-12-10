@@ -129,59 +129,9 @@
   height: 54px;
   padding: 0 12px;
 }
-/* The name in the bar: shown once it turns solid. */
+/* Pushes share and save to the right. */
 .pm-bt {
   flex: 1;
-  min-width: 0;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.pm-bt b,
-.pm-bt small {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pm-bt b {
-  font: 600 15px/1.2 var(--head);
-}
-.pm-bt small {
-  color: var(--mute);
-  font: 400 11.5px var(--font-inter), Inter, sans-serif;
-}
-/* Scrolled past the photos: a white bar fixed over the site header, as tall as it, so the
-   section tabs stay right under it. */
-.pm-bar.is-solid {
-  position: fixed;
-  right: 0;
-  left: 0;
-  z-index: 60;
-  max-width: 480px;
-  height: var(--site-header-h);
-  margin: 0 auto;
-  padding-top: env(safe-area-inset-top, 0px);
-  background: var(--page);
-  box-shadow: 0 1px 0 var(--line);
-  animation: pm-bar-in 0.2s ease-out;
-}
-.pm-bar.is-solid .pm-bt {
-  opacity: 1;
-}
-.pm-bar.is-solid .pm-ib {
-  background: var(--bg);
-  box-shadow: none;
-  color: var(--text);
-}
-@keyframes pm-bar-in {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pm-bar.is-solid {
-    animation: none;
-  }
 }
 .pm-ib {
   display: grid;
@@ -757,6 +707,7 @@
 .pm-fs::-webkit-scrollbar {
   display: none;
 }
+/* Always 72% wide, as the sample's cards look on a phone (one and a half in view), one plan too. */
 .pm-fcd {
   /* Holds the screen-reader labels inside, so they never reach past the scrolling strip. */
   position: relative;
@@ -769,9 +720,6 @@
   box-shadow: 0 6px 18px rgba(11, 11, 59, 0.06);
   scroll-snap-align: start;
 }
-.pm-fs.is-single .pm-fcd {
-  width: 100%;
-}
 .pm-fim {
   position: relative;
   display: block;
@@ -780,14 +728,16 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  background: #898279;
+  background: var(--bg);
   cursor: zoom-in;
+}
+/* The plan fills the box, as in the sample, whichever view it was uploaded as (renders are often
+   uploaded as 2D); Zoom shows it whole. White behind transparent drawings. */
+.pm-fim img {
+  object-fit: cover;
 }
 .pm-fim.is-2d {
   background: #fff;
-}
-.pm-fim img {
-  object-fit: contain;
 }
 .pm-pnone {
   display: grid;

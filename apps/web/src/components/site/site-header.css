@@ -480,9 +480,11 @@
 }
 @media (max-width: 600px) {
   :root:has(.vm, .pm) {
-    --site-header-h: calc(52px + env(safe-area-inset-top, 0px));
+    --site-header-h: calc(62px + env(safe-area-inset-top, 0px));
   }
+  /* One row, so even space above and below it (the 4px bottom was for the search row). */
   :root:has(.vm, .pm) .nsb-hd .bar {
     grid-template-rows: 38px;
+    padding-block: 12px;
   }
 }

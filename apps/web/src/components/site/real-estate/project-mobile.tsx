@@ -256,7 +256,7 @@ export function ProjectMobile({ project: p, range, rate, emi, min, faqs, videos,
 
   return (
     <div className={`pm ${poppins.variable}`}>
-      <HeroGallery name={p.name} subtitle={`By ${p.builder} · ${place}`} photos={p.photos} jumps={jumps} />
+      <HeroGallery name={p.name} photos={p.photos} jumps={jumps} />
 
       <div className="pm-sec pm-title">
         <div className="pm-badges">

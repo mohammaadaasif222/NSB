@@ -42,24 +42,12 @@ function Lightbox({ onClose, children, zoomable = false }: { onClose: () => void
 
 /* ---------- top: photos, the buttons over them, and the jump pills ---------- */
 
-/** How far down the page the buttons over the photos become a solid bar with the name (the sample's 180px). */
-const SOLID_AT = 180;
 
-export function HeroGallery({ name, subtitle, photos, jumps }: { name: string; subtitle: string; photos: string[]; jumps: { id: string; label: string }[] }) {
+export function HeroGallery({ name, photos, jumps }: { name: string; photos: string[]; jumps: { id: string; label: string }[] }) {
   const router = useRouter();
   const [slide, setSlide] = useState(0);
   const [saved, setSaved] = useState(false);
   const [jump, setJump] = useState(0);
-  const [solid, setSolid] = useState(false);
-
-  // Past the photos, the bar sticks to the top over the site header, as in the phone sample.
-  // A passive listener; React skips the render while the value stays the same.
-  useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > SOLID_AT);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   async function share() {
     try {
@@ -87,16 +75,15 @@ export function HeroGallery({ name, subtitle, photos, jumps }: { name: string; s
         )}
       </div>
 
-      <div className={`pm-bar${solid ? " is-solid" : ""}`}>
+      {/* Back, share and save stay over the photos: the site header (with the logo) keeps the top
+          of the screen while scrolling, so nothing covers it. */}
+      <div className="pm-bar">
         <button type="button" className="pm-ib" aria-label="Back" onClick={() => (window.history.length > 1 ? router.back() : router.push("/real-estate"))}>
           <svg {...ICON}>
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <span className="pm-bt" aria-hidden={!solid}>
-          <b>{name}</b>
-          <small>{subtitle}</small>
-        </span>
+        <span className="pm-bt" aria-hidden />
         <button type="button" className="pm-ib" aria-label="Share" onClick={share}>
           <svg {...ICON}>
             <circle cx="18" cy="5" r="3" />
@@ -408,7 +395,7 @@ export function FloorPlanCards({ configurations, possession, lead }: { configura
           ))}
         </div>
       )}
-      <div ref={strip} className={`pm-fs${list.length === 1 ? " is-single" : ""}`} onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / (step() + 12)))}>
+      <div ref={strip} className="pm-fs" onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / (step() + 12)))}>
         {list.map((c, i) => {
           const plan = mode === "3d" ? (c.plan3dUrl ?? c.plan2dUrl) : (c.plan2dUrl ?? c.plan3dUrl);
           const shownMode = plan === c.plan3dUrl ? "3D" : "2D";
