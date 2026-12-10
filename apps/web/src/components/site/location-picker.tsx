@@ -1,12 +1,27 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { Check, ChevronDown, MapPin } from "lucide-react";
 import { LISTING_AREAS } from "@nsb/shared/client";
 import { setSiteLocation } from "@/app/actions/location";
+import { cormorant, manrope } from "@/lib/fonts";
 import { LOCATION_COOKIE, LOCATION_PATH_COOKIE, locationLabel, sameLocation, type SiteLocation } from "@/lib/location";
 import "./sheet.css";
+import { useModalBehaviour } from "./use-modal-behaviour";
+
+/** Phones (the header's phone layout in site-header.css) choose from a bottom sheet instead of the menu. */
+const PHONE = "(max-width: 600px)";
+
+type Area = (typeof LISTING_AREAS)[number];
+
+/** The second line of each choice in the phone sheet (real-estate-listing-mobile-page.html). */
+const AREA_HINTS: Record<Area, string> = {
+  Noida: "Sectors 1 to 168",
+  "Greater Noida": "Alpha, Beta, Gamma, Omicron",
+  "Greater Noida West": "Noida Extension",
+};
 
 /**
  * Chooses the location for this page. The new choice shows at once (optimistic) while the cookie
@@ -51,13 +66,14 @@ function useForgetOtherPageLocation() {
 
 /**
  * Location menu for the site header, as in the NSB Live Demo: Noida, Greater Noida or Greater
- * Noida West, plus All locations. Styled by site-header.css (.loc, .lb, .loc-mn): a dropdown, and on
- * phones a bottom sheet (sheet.css) over a backdrop that closes it.
+ * Noida West, plus All locations. Styled by site-header.css (.loc, .lb, .loc-mn): a dropdown, as a
+ * bottom sheet (sheet.css) up to 640px, and below 600px the "Choose location" sheet (LocationSheet).
  */
 export function LocationPicker({ current }: { current: SiteLocation | null }) {
   const { location, choose, pending } = useSiteLocation(current);
   useForgetOtherPageLocation();
   const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
@@ -75,16 +91,16 @@ export function LocationPicker({ current }: { current: SiteLocation | null }) {
 
   const label = locationLabel(location);
   return (
-    // data-empty: no location chosen (the vendor page's phone header then shows the pin alone).
-    <div ref={box} className={`loc relative ${pending ? "opacity-70" : ""}`} data-empty={location ? undefined : ""}>
+    <div ref={box} className={`loc relative ${pending ? "opacity-70" : ""}`}>
       <button
         type="button"
         className="lb"
+        aria-label={`Location: ${label}`}
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={open || sheet}
         aria-controls={menuId}
         aria-busy={pending || undefined}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (window.matchMedia(PHONE).matches ? setSheet(true) : setOpen((o) => !o))}
       >
         <MapPin size={16} aria-hidden />
         <span>{label}</span>
@@ -120,7 +136,63 @@ export function LocationPicker({ current }: { current: SiteLocation | null }) {
           </div>
         </div>
       )}
+      {sheet && (
+        <LocationSheet
+          current={location?.area ?? null}
+          onClose={() => setSheet(false)}
+          onChoose={(area) => {
+            choose(area ? { area } : null);
+            // A moment to see the new choice ticked, as in the design.
+            setTimeout(() => setSheet(false), 180);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/**
+ * The phone's "Choose location" bottom sheet. Portalled to <body> so it covers the pages' fixed
+ * bottom bars. Styled by site-header.css (.nsb-ls).
+ */
+function LocationSheet({ current, onClose, onChoose }: { current: Area | null; onClose: () => void; onChoose: (area: Area | null) => void }) {
+  const dialog = useModalBehaviour(onClose);
+  const titleId = useId();
+  const [picked, setPicked] = useState<Area | null>(current);
+  const choices = [...LISTING_AREAS.map((area) => ({ area, hint: AREA_HINTS[area] })), { area: null as Area | null, hint: "Every area together" }];
+
+  return createPortal(
+    <div ref={dialog} className={`nsb-ls ${cormorant.variable} ${manrope.variable}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="sh" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+        <button type="button" className="x" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+        <h3 id={titleId}>Choose location</h3>
+        <p>Select your area to see properties nearby.</p>
+        <div role="radiogroup" aria-labelledby={titleId}>
+          {choices.map(({ area, hint }) => (
+            <button
+              key={area ?? "all"}
+              type="button"
+              role="radio"
+              aria-checked={picked === area}
+              className="op"
+              onClick={() => {
+                setPicked(area);
+                onChoose(area);
+              }}
+            >
+              <span>
+                {area ?? locationLabel(null)}
+                <small>{hint}</small>
+              </span>
+              <span className="rd" aria-hidden />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
