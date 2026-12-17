@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type KeyboardEvent, memo, useCallback, useId, useMemo, useState } from "react";
 import type { ListingSummary, Paginated, ProjectSummary } from "@nsb/shared";
 import { useLiveSearch } from "@/components/shared/use-live-search";
+import { useMediaQuery } from "@/components/shared/use-media-query";
 import { categoryHit, listingHit, matchCategories, projectHit, type SearchCategory, type SearchHit, SearchHitRow } from "./search-hit";
 import { Icon } from "./nsb-home/bits";
 import { ICON } from "./nsb-home/content";
@@ -34,8 +35,23 @@ async function searchSite(q: string, _page: number, signal: AbortSignal): Promis
  * estate projects. Arrow keys move through them; Enter opens the chosen one, or every result on
  * /search. Without JavaScript the box still submits to /search.
  */
-export function HeaderSearch({ categories }: { categories: SearchCategory[] }) {
+export function HeaderSearch({
+  categories,
+  className = "sb",
+  placeholder = "Search wedding venues, salons, AC repair…",
+  phonePlaceholder,
+  submitLabel,
+}: {
+  categories: SearchCategory[];
+  className?: string;
+  placeholder?: string;
+  /** A shorter placeholder up to 820px wide. */
+  phonePlaceholder?: string;
+  /** Shows a submit button with this label. */
+  submitLabel?: string;
+}) {
   const router = useRouter();
+  const phone = useMediaQuery("(max-width: 820px)");
   const listId = useId();
   // Wedding vendor pages (/wedding/<category>/<vendor>) word it as in Makeup-Vendor-Page.html.
   const { q, searched, change, loading, error, items } = useLiveSearch(searchSite);
@@ -81,7 +97,7 @@ export function HeaderSearch({ categories }: { categories: SearchCategory[] }) {
     <Form
       action="/search"
       role="search"
-      className="sb"
+      className={className}
       onSubmit={(e) => {
         if (!query) e.preventDefault();
         close();
@@ -97,7 +113,7 @@ export function HeaderSearch({ categories }: { categories: SearchCategory[] }) {
         value={q}
         maxLength={100}
         autoComplete="off"
-        placeholder="Search wedding venues, salons, AC repair…"
+        placeholder={phone && phonePlaceholder ? phonePlaceholder : placeholder}
         aria-label="Search"
         role="combobox"
         aria-expanded={shown}
@@ -112,6 +128,11 @@ export function HeaderSearch({ categories }: { categories: SearchCategory[] }) {
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
       />
+      {submitLabel && (
+        <button type="submit" className="btn">
+          {submitLabel}
+        </button>
+      )}
       {shown && (
         // mousedown would blur the input before the click lands, closing the list.
         <div className="sh-dd" onMouseDown={(e) => e.preventDefault()}>

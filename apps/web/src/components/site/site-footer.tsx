@@ -1,48 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { type Category, FOOTER_SOCIAL_LABELS, FOOTER_SOCIALS, type FooterSettings } from "@nsb/shared";
+import { type Category, FOOTER_SOCIAL_LABELS, type FooterSettings } from "@nsb/shared";
+import { companyLinks, FooterLink, footerCategories, legalLinks, telHref, visibleSocials } from "./footer-links";
 import { Icon } from "./nsb-home/bits";
-import { CATEGORY_LOOK, DEFAULT_LOOK, ICON, LOGO } from "./nsb-home/content";
+import { ICON, LOGO } from "./nsb-home/content";
 import "./site-footer.css";
 
-const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
-
-const companyLinks = [
-  { label: "About Us", href: "/about" },
-  { label: "Blog", href: "/blog" },
-  { label: "How It Works", href: "/how-it-works" },
-  { label: "Partner With Us", href: "/partner-with-us" },
-  { label: "NSB Verification Policy", href: "/disclaimer#verification-policy" },
-  { label: "Contact Us", href: "https://wa.me/919811590088" },
-];
-
-const legalLinks = [
-  { label: "FAQs", href: "/faqs" },
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms & Conditions", href: "/terms" },
-  { label: "Disclaimer", href: "/disclaimer" },
-];
-
-function FooterLink({ href, children }: { href: string; children: string }) {
-  return /^https?:/.test(href) ? (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  ) : (
-    <Link href={href}>{children}</Link>
-  );
-}
-
 export function SiteFooter({ categories, footer }: { categories: Category[]; footer: FooterSettings }) {
-  const socials = FOOTER_SOCIALS.filter((social) => footer.socials[social].visible && footer.socials[social].url);
-  const liveCategories = [
-    { id: "wedding", label: categories.find((category) => category.slug === "wedding")?.name ?? "Wedding", href: "/wedding" },
-    {
-      id: "real-estate",
-      label: categories.find((category) => category.slug === "real-estate")?.name ?? "Real Estate",
-      href: "/real-estate",
-    },
-  ].filter(({ id }) => (CATEGORY_LOOK[id] ?? DEFAULT_LOOK).live);
+  const socials = visibleSocials(footer);
+  const liveCategories = footerCategories(categories);
 
   return (
     <footer className="nsb-footer">

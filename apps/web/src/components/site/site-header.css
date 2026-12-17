@@ -184,61 +184,6 @@
   background: #eef0ff;
 }
 
-/* A search result row: in the dropdown and on /search. */
-.sh-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  color: #0f172a;
-  text-decoration: none;
-}
-.sh-row:hover,
-.sh-row.on {
-  background: #f5f6fa;
-}
-.sh-th {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: #eef0ff center / cover no-repeat;
-  color: #1700d6;
-  font-weight: 700;
-}
-.sh-tx {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.sh-t,
-.sh-m {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sh-t {
-  font-size: 14px;
-  font-weight: 700;
-}
-.sh-m {
-  font-size: 12.5px;
-  color: #64748b;
-}
-.sh-k {
-  flex: none;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 11px;
-  font-weight: 600;
-}
-
 /* Menu button: phones only, where it takes Login's place. */
 .nsb-hd .mn {
   display: none;

@@ -1,152 +1,351 @@
-import { getImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
-import type { Category, HomeCard, ListingCounts } from "@nsb/shared";
+import type { ReactNode } from "react";
+import type { Category, ListingCounts } from "@nsb/shared";
 import { locationPlace, type SiteLocation } from "@/lib/location";
 import { HomeLink, Icon } from "./bits";
 import {
-  BRANDS,
+  CATEGORY_ART,
   CATEGORY_LOOK,
+  type CategoryLook,
   DEALS,
   DEFAULT_LOOK,
   FAQS,
+  FOOD_CARD,
+  FOOD_PLACES,
+  FOOD_SLOTS,
+  FOOD_SLUGS,
   HIGHLIGHTS,
-  HOME_CARD_ICON_PATHS,
-  HOW_IT_WORKS,
-  ICON,
-  JOHRI,
+  HOME_AD,
+  HOME_ICON,
   MARKETS,
-  MORE_CATEGORIES,
+  NEWS,
   PICKS,
-  PRODUCTS,
-  TRUST,
+  POPULAR_SEARCHES,
+  SOON_NAMED,
+  WEDDING_PHOTOS,
+  WEDDING_TILES,
 } from "./content";
-import { type HeroSlide, HeroSlides } from "./hero-slides";
-import { ShowMore } from "./show-more";
+import { ConfettiLink } from "./confetti-link";
 
-/** Categories shown on phones before "Show more". */
-const PHONE_CATEGORIES = 6;
+const PARTNER = "/partner-with-us";
 
 const lookOf = (c: Category) => CATEGORY_LOOK[c.slug] ?? DEFAULT_LOOK;
 
-/** The hero slider and, beside it, the four cards set in Admin › Home page (with their tags, e.g. "New"). */
-/** A resized copy of a card's photo: cards show it as a CSS background, about 320 by 150 wide. */
-const cardImage = (url: string) => getImageProps({ src: url, alt: "", width: 640, height: 300 }).props.src;
-
-export function HeroBanners({ slides, cards }: { slides: HeroSlide[]; cards: HomeCard[] }) {
+/** A section heading with its spark, an optional line under it and a link on the right. */
+function SectionHead({ title, sub, more }: { title: string; sub?: string; more?: { label: string; href: string } }) {
+  const heading = <h2>{title}</h2>;
   return (
-    <div className="hb">
-      <div className="w">
-        <div className="hgrid">
-          <HeroSlides slides={slides} />
-          <div className="hq">
-            {cards.map((c, i) => (
-              <HomeLink
-                key={`${i}-${c.title}`}
-                className={`q ${c.color}`}
-                href={c.link || "#"}
-                style={c.imageUrl ? { backgroundImage: `url(${JSON.stringify(cardImage(c.imageUrl))})` } : undefined}
-              >
-                {c.tags.length > 0 && (
-                  <span className="qt">
-                    {c.tags.map((t) => (
-                      <em key={t.label} className={t.tone}>
-                        {t.label}
-                      </em>
-                    ))}
-                  </span>
-                )}
-                {!c.imageUrl && <Icon d={HOME_CARD_ICON_PATHS[c.icon]} size={26} />}
-                <div className="qb">
-                  <b>{c.title}</b>
-                  <i>
-                    <Icon d={ICON.arrow} size={14} />
-                  </i>
-                </div>
-              </HomeLink>
-            ))}
-          </div>
+    <div className="sh">
+      {sub ? (
+        <div>
+          {heading}
+          <p>{sub}</p>
         </div>
-        <div className="tr">
-          {TRUST.map((t) => (
-            <a key={t.title} href="#">
-              <span>
-                <Icon d={t.icon} />
-              </span>
-              <div>
-                <b>{t.title}</b>
-                <small>{t.text}</small>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
+      ) : (
+        heading
+      )}
+      {more && (
+        <HomeLink className="more" href={more.href}>
+          {more.label}
+        </HomeLink>
+      )}
     </div>
   );
 }
 
-/**
- * Browse by category: the active top-level categories in the order set in Admin › Home page.
- * With a location chosen, live categories show how many listings they have there.
- */
-export function Categories({ categories, counts, location }: { categories: Category[]; counts: ListingCounts; location: SiteLocation | null }) {
-  const place = locationPlace(location);
+function VerifiedBadge({ label = "Verified" }: { label?: string }) {
   return (
-    <section id="categories">
-      <div className="w">
-        <div className="sh">
-          <h2>Browse by category</h2>
-        </div>
-        {/* The categories plus the "more opening soon" tile. */}
-        <ShowMore hiddenCount={Math.max(0, categories.length + 1 - PHONE_CATEGORIES)}>
+    <span className="vb">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d={HOME_ICON.verified} />
+      </svg>
+      {label}
+    </span>
+  );
+}
+
+export function PopularSearches() {
+  return (
+    <p className="tl">
+      <b>Popular searches:</b>{" "}
+      {POPULAR_SEARCHES.map((s, i) => (
+        <span key={s.href}>
+          {i > 0 && " · "}
+          <HomeLink href={s.href}>{s.label}</HomeLink>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** A category card: a line icon on wide screens, a colour illustration on phones. */
+function CategoryCard({ name, sub, icon, art, go }: { name: string; sub?: string; icon: string; art?: CategoryLook["art"]; go: string }) {
+  return (
+    <>
+      <span className={`ci${art ? ` a-${art}` : ""}`}>
+        <Icon d={icon} size={26} stroke={1.8} />
+        {art && <svg className="ai" viewBox="0 0 48 48" aria-hidden dangerouslySetInnerHTML={{ __html: CATEGORY_ART[art] }} />}
+      </span>
+      <b>{name}</b>
+      {sub && <small>{sub}</small>}
+      <span className="go">{go} →</span>
+    </>
+  );
+}
+
+/**
+ * Browse by category: the live categories in the order set in Admin › Home page, then Food & Cafes
+ * (the section below) and a "Coming Soon" card naming the next categories. With a location chosen,
+ * live categories show how many listings they have there.
+ */
+export function Categories({
+  categories,
+  counts,
+  location,
+  notifyHref,
+}: {
+  categories: Category[];
+  counts: ListingCounts;
+  location: SiteLocation | null;
+  notifyHref: string | null;
+}) {
+  const place = locationPlace(location);
+  const live = categories.filter((c) => lookOf(c).live);
+  const soon = categories.filter((c) => !lookOf(c).live && !FOOD_SLUGS.includes(c.slug));
+  const soonCard = <CategoryCard name="Coming Soon" sub={soon.slice(0, SOON_NAMED).map((c) => c.name).join(", ") || "More categories"} icon={HOME_ICON.plusCircle} art="soon" go="Notify me" />;
+
+  return (
+    <section className="sec catsec" id="categories">
+      <div className="wrap">
+        <SectionHead title="Browse by category" />
         <div className="cats">
-          {categories.map((c) => {
+          {live.map((c) => {
             const look = lookOf(c);
             const n = counts[c.slug] ?? 0;
-            const sub = look.live && location ? (n ? `${n} in ${place}` : `None in ${place} yet`) : look.sub;
-            const body = (
-              <>
-                <span className="ci">
-                  <Icon d={look.icon} size={26} />
-                </span>
-                <b>{c.name}</b>
-                {sub && <small>{sub}</small>}
-              </>
-            );
-            return look.live ? (
-              <Link key={c.id} className={`cat live${look.wedding ? " wed" : ""}`} href={`/${c.slug}`}>
-                <span className="lv">
-                  <i />
-                  Live
-                </span>
+            const sub = location ? (n ? `${n} in ${place}` : `None in ${place} yet`) : look.sub;
+            const body = <CategoryCard name={c.name} sub={sub} icon={look.icon} art={look.art} go="Explore" />;
+            return look.wedding ? (
+              <ConfettiLink key={c.id} className="card cat cat-w" href={`/${c.slug}`}>
                 {body}
-                {look.wedding && (
-                  <span className="cf">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                )}
-              </Link>
+              </ConfettiLink>
             ) : (
-              <div key={c.id} className="cat soon" aria-disabled="true">
-                <span className="sn">Soon</span>
+              <Link key={c.id} className="card cat" href={`/${c.slug}`}>
                 {body}
-              </div>
+              </Link>
             );
           })}
-          <div className="cat soon" aria-disabled="true">
-            <span className="sn">Soon</span>
-            <span className="ci">
-              <Icon d={MORE_CATEGORIES.icon} size={26} />
-            </span>
-            <b>{MORE_CATEGORIES.name}</b>
-            <small>{MORE_CATEGORIES.sub}</small>
+          <a className="card cat" href={FOOD_CARD.href}>
+            <CategoryCard name={FOOD_CARD.name} sub={FOOD_CARD.sub} icon={FOOD_CARD.icon} art={FOOD_CARD.art} go="Explore" />
+          </a>
+          {notifyHref ? (
+            <HomeLink className="card cat" href={notifyHref}>
+              {soonCard}
+            </HomeLink>
+          ) : (
+            <div className="card cat">{soonCard}</div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Plan your dream wedding: The Elite 10 band, then the wedding sub-categories from admin. */
+export function Wedding({ subcategories }: { subcategories: Category[] }) {
+  return (
+    <section className="sec">
+      <div className="wrap">
+        <SectionHead title="Plan your dream wedding" more={{ label: "View all", href: "/wedding" }} />
+        <div className="wed">
+          <div className="wed-l">
+            <div className="el-d">
+              <span className="el-em">
+                <Icon d={HOME_ICON.crown} size={42} fill="#F5C542" />
+              </span>
+              <div className="el-t">
+                <h3>
+                  Own the Spotlight. <span>Join The Elite 10.</span>
+                </h3>
+                <p>Find our handpicked wedding experts for your big day.</p>
+              </div>
+              <Link className="btn-g" href={PARTNER}>
+                <Icon d={HOME_ICON.crown} size={18} fill="#F5C542" />
+                Claim Your Spot
+              </Link>
+            </div>
+            <Link className="el-m" href="/wedding">
+              <Icon d={HOME_ICON.crownSmall} size={26} fill="#F5C542" />
+              Explore The Elite 10
+            </Link>
+          </div>
+          <div className="wed-grid">
+            {subcategories.slice(0, WEDDING_TILES).map((c) => {
+              const photo = c.imageUrl ? { src: c.imageUrl, position: "50% 50%" } : WEDDING_PHOTOS[c.slug];
+              return (
+                <Link key={c.id} className="card wc" href={`/wedding/${c.slug}`}>
+                  {photo ? (
+                    <Image
+                      className="wimg"
+                      src={photo.src}
+                      alt=""
+                      width={400}
+                      height={320}
+                      sizes="(max-width: 820px) 33vw, (max-width: 1100px) 33vw, 190px"
+                      style={{ objectPosition: photo.position }}
+                    />
+                  ) : (
+                    <span className="wph">Photo</span>
+                  )}
+                  <span className="wn">{c.name}</span>
+                </Link>
+              );
+            })}
           </div>
         </div>
-        </ShowMore>
+      </div>
+    </section>
+  );
+}
+
+function WhatsAppButton({ href }: { href: string }) {
+  return (
+    <a className="btn btn-wa" href={href} target="_blank" rel="noopener noreferrer">
+      <Icon d={HOME_ICON.whatsapp} size={17} stroke={2} />
+      WhatsApp
+    </a>
+  );
+}
+
+/** A card for a place still open in a section: "Your café here". */
+function SlotCard({ title, text }: { title: string; text: string }) {
+  return (
+    <article className="card fc slotc">
+      <div className="fb">
+        <b>{title}</b>
+        <span className="mut">{text}</span>
+        <Link className="btn btn-o" href={PARTNER}>
+          Partner with us
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+/** Food & Cafes: featured places (sample content) and open slots. `chat` builds each place's WhatsApp link. */
+export function FoodCafes({ chat }: { chat: ((place: string) => string) | null }) {
+  return (
+    <section className="sec" id="food">
+      <div className="wrap">
+        <SectionHead title="Food & Cafes" sub="New launches and hand-picked places" more={{ label: "View all", href: "#food" }} />
+        <div className="fgrid">
+          {FOOD_PLACES.map((p) => (
+            <article key={p.name} className="card fc">
+              <div className="fimgw">
+                <Image className="fimg" src={p.image} alt={p.alt} width={768} height={332} sizes="(max-width: 820px) 70vw, (max-width: 1100px) 50vw, 300px" />
+              </div>
+              <div className="fb">
+                <div className="ot">
+                  <b>{p.name}</b>
+                  {p.verified && <VerifiedBadge />}
+                </div>
+                <span className="mut">{p.kind}</span>
+                <span className="off">{p.offer}</span>
+                <span className="mut">{p.where}</span>
+                <div className="acts">
+                  <a className="btn" href="#">
+                    {p.cta}
+                  </a>
+                  {chat && <WhatsAppButton href={chat(p.name)} />}
+                </div>
+              </div>
+            </article>
+          ))}
+          {Array.from({ length: FOOD_SLOTS }, (_, i) => (
+            <SlotCard key={i} title="Your café here" text="Limited slots in this category. Get featured first in your area." />
+          ))}
+        </div>
+        <p className="note">*Offer terms apply.</p>
+      </div>
+    </section>
+  );
+}
+
+export function AdStrip() {
+  return (
+    <section className="sec adsec">
+      <div className="wrap">
+        <HomeLink className="adb" href={HOME_AD.href}>
+          <Image className="adimg" src={HOME_AD.image} alt={HOME_AD.alt} width={1600} height={751} sizes="(max-width: 1200px) 100vw, 1160px" />
+          <span className="ad-t">Ad</span>
+        </HomeLink>
+      </div>
+    </section>
+  );
+}
+
+/** A horizontal row on phones, a grid on wider screens. */
+function Row({ className, children }: { className: string; children: ReactNode }) {
+  return <div className={`row ${className}`}>{children}</div>;
+}
+
+/** NSB Verified listings: sample vendors, with their sample ratings. */
+export function VerifiedListings() {
+  return (
+    <section className="sec">
+      <div className="wrap">
+        <SectionHead title="NSB Verified listings" sub="Hand-picked, verified local businesses." />
+        <Row className="picks">
+          {PICKS.map((p) => (
+            <article key={p.name} className="card pick">
+              <div className={`pimg${p.contain ? " contain" : ""}`}>
+                <Image src={p.image} alt="" fill sizes="(max-width: 820px) 62vw, 290px" style={{ objectPosition: p.position }} />
+                <VerifiedBadge />
+              </div>
+              <div className="pick-b">
+                <b>{p.name}</b>
+                <span className="mut">{p.area}</span>
+                <span className="rt">
+                  <Icon d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6-4.5-4.2 6.1-.7z" size={14} fill="#f5a524" />
+                  <b>4.8</b> (320)
+                </span>
+              </div>
+            </article>
+          ))}
+        </Row>
+      </div>
+    </section>
+  );
+}
+
+/** Today's best deals: sample offers. */
+export function BestDeals() {
+  return (
+    <section className="sec">
+      <div className="wrap">
+        <SectionHead title="Today's best deals" sub="Flash offers updated daily. Grab them before they're gone." />
+        <div className="fgrid">
+          {DEALS.map((d) => (
+            <article key={d.name} className="card fc">
+              <div className="fimgw dimg">
+                <Image src={d.image} alt="" fill sizes="(max-width: 820px) 70vw, 290px" style={{ objectPosition: d.position }} />
+                <span className="dof">30% OFF</span>
+              </div>
+              <div className="fb">
+                <div className="ot">
+                  <b>{d.name}</b>
+                </div>
+                <span className="off">{d.text}</span>
+                <span className="mut">{d.area}</span>
+                <div className="acts">
+                  <a className="btn btn-o" href="#">
+                    Claim now
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -154,27 +353,19 @@ export function Categories({ categories, counts, location }: { categories: Categ
 
 export function PopularMarkets() {
   return (
-    <section className="alt">
-      <div className="w">
-        <div className="sh">
-          <div>
-            <h2>Popular markets in Noida</h2>
-            <p>Discover local shops and services by area</p>
-          </div>
-          <a className="lk" href="#">
-            View all markets
-          </a>
-        </div>
-        <div className="mkr">
+    <section className="sec">
+      <div className="wrap">
+        <SectionHead title="Popular markets in Noida" sub="Discover local shops and services by area" />
+        <Row className="mks">
           {MARKETS.map((m) => (
-            <a key={m.name} className="mkc" href="#">
-              <span className={`av ${m.g}`}>
-                <Icon d={ICON.pin} size={30} />
+            <a key={m} className="card mk" href="#">
+              <span className="ci">
+                <Icon d={HOME_ICON.pin} size={22} stroke={1.8} />
               </span>
-              <b>{m.name}</b>
+              <b>{m}</b>
             </a>
           ))}
-        </div>
+        </Row>
       </div>
     </section>
   );
@@ -182,203 +373,56 @@ export function PopularMarkets() {
 
 export function Highlights() {
   return (
-    <section>
-      <div className="w">
-        <div className="hls">
+    <section className="sec">
+      <div className="wrap">
+        <Row className="hls">
           {HIGHLIGHTS.map((h) => (
-            <a key={h.title} className={`hl ${h.g}`} href="#">
-              <div>
-                <h3>{h.title}</h3>
-                <p>Limited time offers</p>
-              </div>
-              <span className="go">
-                Explore more <Icon d={ICON.arrow} size={16} />
-              </span>
+            <a key={h} className="hl" href="#">
+              <span className="ey">Limited time offers</span>
+              <b>{h}</b>
+              <span className="go">Explore more →</span>
             </a>
           ))}
+        </Row>
+      </div>
+    </section>
+  );
+}
+
+export function PartnerCta() {
+  return (
+    <section className="sec">
+      <div className="wrap">
+        <div className="cta">
+          <div className="cta-t">
+            <h2>Not Every Business Gets Featured.</h2>
+            <p>Join NSB’s exclusive network of selected businesses and give your brand the recognition it deserves.</p>
+          </div>
+          <Link className="btn arr" href={PARTNER}>
+            Partner with NSB
+          </Link>
         </div>
       </div>
     </section>
   );
 }
 
-export function TopPicks() {
+/** What's New in Noida: articles to come. */
+export function WhatsNew() {
   return (
-    <section style={{ paddingTop: 6 }}>
-      <div className="w">
-        <div className="sh">
-          <div>
-            <h2>NSB Verified – Top picks</h2>
-            <p>Discover local shops and services by area</p>
-          </div>
-          <a className="lk" href="#">
-            View more
-          </a>
-        </div>
-        <div className="pks">
-          {PICKS.map((p) => (
-            <article key={p.name} className="pk">
-              <div className="pimg has-img" style={p.style}>
-                <span className="vf">
-                  <Icon d={ICON.shield} size={14} />
-                  Verified
-                </span>
-              </div>
-              <div className="pb">
-                <div className="rt">
-                  <Icon d={ICON.star} size={14} />
-                  <b>4.8</b>
-                  <span>(320)</span>
-                </div>
-                <h3>{p.name}</h3>
-                <p>{p.area}</p>
-                <em>{p.category}</em>
-                <a className="btn sm" href="#">
-                  View profile
-                </a>
-              </div>
+    <section className="sec ng">
+      <div className="wrap">
+        <SectionHead title="What’s New in Noida" />
+        <Row className="ngr">
+          {NEWS.map((n) => (
+            <article key={n.title} className="card">
+              <span className="ngp">Photo</span>
+              <small>{n.tag}</small>
+              <b>{n.title}</b>
+              <em>Coming soon</em>
             </article>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function BrandStores() {
-  return (
-    <section className="alt" id="brands">
-      <div className="w">
-        <div className="sh">
-          <div>
-            <h2>Brand stores</h2>
-            <p>Shop from trusted brands, delivered the same day</p>
-          </div>
-          <div className="ctl">
-            <span className="sd">
-              <Icon d={ICON.truck} size={16} />
-              Same-day delivery in Noida
-            </span>
-            <a className="lk" href="#">
-              Explore all brands
-            </a>
-          </div>
-        </div>
-        <div className="brs">
-          {BRANDS.map((b) => (
-            <a key={b.name} className="br" href="#">
-              <span className="bl" aria-hidden>
-                {b.initials}
-              </span>
-              <span className="bt">
-                <b>{b.name}</b>
-                <small>Visit store →</small>
-              </span>
-            </a>
-          ))}
-        </div>
-        <div className="prods">
-          {PRODUCTS.map((p) => (
-            <article key={p.name} className="pd">
-              <div className="pimg has-img" style={{ backgroundImage: `url(${p.image})` }}>
-                <span className="sdl">
-                  <Icon d={ICON.truck} size={16} />
-                  Same-day
-                </span>
-              </div>
-              <span className="dc">{p.off}</span>
-              <div className="pb">
-                <small>{p.brand}</small>
-                <h3>{p.name}</h3>
-                <div className="pf">
-                  <div className="pr">
-                    <b>{p.price}</b>
-                    <s>{p.mrp}</s>
-                  </div>
-                  <button type="button" className="btn sm">
-                    <Icon d={ICON.cart} size={16} />
-                    Add to cart
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="how">
-          {HOW_IT_WORKS.map((h, i) => (
-            <div key={h.title}>
-              <i>{i + 1}</i>
-              <span>
-                <b>{h.title}</b>
-                {h.text}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function JohriBazaar() {
-  return (
-    <section id="johri">
-      <div className="w">
-        <div className="jb">
-          <div className="jl">
-            <span className="jtag">Premium bazaar</span>
-            <h2>NSB Johri Bazaar</h2>
-            <hr />
-            <p>Noida&apos;s jewellers, together in one premium marketplace.</p>
-            <a className="btn gold" href="#">
-              Explore jewellers
-            </a>
-          </div>
-          <div className="jr">
-            {JOHRI.map((j) => (
-              <a key={j.title} className="jt" href="#">
-                <Icon d={ICON.gem} size={34} />
-                <b>{j.title}</b>
-                <span>{j.text}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function BestDeals() {
-  return (
-    <section style={{ paddingTop: 6 }}>
-      <div className="w">
-        <div className="sh">
-          <div>
-            <h2>Today&apos;s best deals</h2>
-            <p>Flash offers updated daily. Grab them before they&apos;re gone.</p>
-          </div>
-        </div>
-        <div className="dls">
-          {DEALS.map((d) => (
-            <article key={d.name} className="dl">
-              <div className="pimg has-img" style={{ backgroundImage: `url(${d.image})`, backgroundPosition: d.position }}>
-                <span className="off">30% OFF</span>
-              </div>
-              <div className="pb">
-                <h3>{d.name}</h3>
-                <p>{d.text}</p>
-                <small>
-                  <Icon d={ICON.pin} size={14} />
-                  {d.area}
-                </small>
-                <a className="btn sm" href="#">
-                  Claim now
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
+        </Row>
       </div>
     </section>
   );
@@ -386,26 +430,15 @@ export function BestDeals() {
 
 export function Faqs() {
   return (
-    <section className="faqs" id="faq">
-      <div className="w">
-        <div className="fqg">
-          <div className="fqh">
-            <small>Need help?</small>
-            <h2>Frequently asked questions</h2>
-            <p>Everything you need to know about Noida Super Bazaar.</p>
-            <a className="btn" href="#">
-              Contact us
-            </a>
-          </div>
-          <div className="fql">
-            {FAQS.map((f, i) => (
-              <details key={f.q} open={i === 0}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
+    <section className="sec faq" id="faq">
+      <div className="wrap">
+        <SectionHead title="Frequently asked questions" />
+        {FAQS.map((f) => (
+          <details key={f.q}>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

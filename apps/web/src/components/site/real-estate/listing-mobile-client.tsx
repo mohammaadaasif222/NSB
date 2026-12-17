@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useModalBehaviour } from "../use-modal-behaviour";
 import { BuildingArt } from "./project-art";
 
 /** The interactive parts of a phone project card (real-estate-listing-mobile-page.html). */
@@ -71,5 +73,80 @@ export function CardActions({ name, href }: { name: string; href: string }) {
         </svg>
       </button>
     </div>
+  );
+}
+
+/**
+ * A filter chip (BHK, status, sort) whose choices open in a bottom sheet. Picking one updates the
+ * URL parameter `name` (`clear` removes it) and reloads the list from page 1.
+ */
+export function SheetSelect({
+  name,
+  value,
+  title,
+  placeholder,
+  options,
+  className,
+  clear = "",
+}: {
+  name: string;
+  value: string;
+  /** The sheet's heading and the chip's accessible name. */
+  title: string;
+  /** The chip's label while nothing is picked, such as "BHK". */
+  placeholder: string;
+  /** Every choice, the `clear` one included (labelled for the sheet, such as "Any BHK"). */
+  options: { value: string; label: string }[];
+  className: string;
+  /** The value that means "not set". */
+  clear?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const close = () => setOpen(false);
+  const sheet = useModalBehaviour(close, { open });
+  const chosen = value !== clear ? options.find((o) => o.value === value) : undefined;
+  const label = chosen?.label ?? placeholder;
+
+  const pick = (v: string) => {
+    close();
+    if (v === value) return;
+    const next = new URLSearchParams(params);
+    if (v === clear) next.delete(name);
+    else next.set(name, v);
+    next.delete("page");
+    router.push(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
+  };
+
+  return (
+    <>
+      <button type="button" className={className} aria-haspopup="dialog" aria-label={`${title}: ${chosen?.label ?? "any"}`} onClick={() => setOpen(true)}>
+        {label}
+      </button>
+      {open && (
+        <div className="rl-ov" onClick={(e) => e.target === e.currentTarget && close()}>
+          <div ref={sheet} className="rl-sheet" role="dialog" aria-modal="true" aria-label={title}>
+            <div className="rl-sh" aria-hidden />
+            <h3>{title}</h3>
+            <div className="rl-opts" role="listbox" aria-label={title}>
+              {options.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="option"
+                  aria-selected={o.value === value}
+                  className="rl-opt"
+                  onClick={() => pick(o.value)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

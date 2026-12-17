@@ -55,7 +55,7 @@ export function useSiteLocation(current: SiteLocation | null) {
  * On any other page the server already shows the default; this also forgets the old choice, so
  * going back to the page it was made on opens on the default too.
  */
-function useForgetOtherPageLocation() {
+export function useForgetOtherPageLocation() {
   const path = usePathname();
   useEffect(() => {
     const saved = document.cookie.split("; ").find((c) => c.startsWith(`${LOCATION_PATH_COOKIE}=`));

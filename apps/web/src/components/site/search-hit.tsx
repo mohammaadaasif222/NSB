@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ListingSummary, ProjectSummary } from "@nsb/shared";
 import { formatPrice } from "@nsb/shared/client";
+import "./search-hit.css";
 
 /**
  * One row of the site search: a vendor, a real estate project or a category. Used by the header's

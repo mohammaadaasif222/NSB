@@ -5,8 +5,7 @@ import { cormorant, manrope } from "@/lib/fonts";
 import { projectPath } from "@/lib/catalog";
 import { listedAgo, priceText, sqmOf } from "./format";
 import { LeadButton } from "./lead-dialog";
-import { CardActions, CardGallery } from "./listing-mobile-client";
-import { FilterSelect, SortSelect } from "./listing-widgets";
+import { CardActions, CardGallery, SheetSelect } from "./listing-mobile-client";
 import "./listing-mobile.css";
 
 /**
@@ -269,8 +268,14 @@ function ProjectCard({
   );
 }
 
+const STATUS = [{ value: "", label: "Any status" }, ...POSSESSION_STATUSES.map((s) => ({ value: s, label: s }))];
+const SORT = [
+  { value: "rel", label: "Relevance" },
+  { value: "lo", label: "Price: Low to High" },
+  { value: "hi", label: "Price: High to Low" },
+];
 const BHK = [
-  { value: "", label: "BHK" },
+  { value: "", label: "Any BHK" },
   { value: "2", label: "2 BHK" },
   { value: "3", label: "3 BHK" },
   { value: "4", label: "4 BHK+" },
@@ -344,15 +349,31 @@ export function RealEstateListingMobile({
       <nav className="rl-chips" aria-label="Filters">
         {chip("New Launch", "New Launch")}
         {chip("Ready to Move", "Ready")}
-        <FilterSelect name="bhk" value={bhk} label="Filter by BHK" options={BHK} className={`rl-chip rl-sel${bhk ? " is-on" : ""}`} />
-        <FilterSelect
+        <SheetSelect
+          name="bhk"
+          value={bhk}
+          title="Filter by BHK"
+          placeholder="BHK"
+          options={BHK}
+          className={`rl-chip rl-sel${bhk ? " is-on" : ""}`}
+        />
+        <SheetSelect
           name="possession"
           value={possession}
-          label="Filter by status"
-          options={[{ value: "", label: "Status" }, ...POSSESSION_STATUSES.map((s) => ({ value: s, label: s }))]}
+          title="Filter by status"
+          placeholder="Status"
+          options={STATUS}
           className={`rl-chip rl-sel${possession ? " is-on" : ""}`}
         />
-        <SortSelect value={sort} defaultLabel="Sort" className={`rl-chip rl-sel${sort !== "rel" ? " is-on" : ""}`} />
+        <SheetSelect
+          name="sort"
+          value={sort}
+          clear="rel"
+          title="Sort projects"
+          placeholder="Sort"
+          options={SORT}
+          className={`rl-chip rl-sel${sort !== "rel" ? " is-on" : ""}`}
+        />
       </nav>
 
       <div className="rl-count">
