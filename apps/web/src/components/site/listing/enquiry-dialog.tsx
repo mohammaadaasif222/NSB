@@ -52,7 +52,9 @@ function EnquiryDialog({ listing, wedding, onClose }: { listing: EnquiryTarget; 
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
 
-  useEffect(() => nameInput.current?.focus(), []);
+  useEffect(() => {
+    nameInput.current?.focus();
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

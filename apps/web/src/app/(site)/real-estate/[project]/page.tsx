@@ -11,6 +11,7 @@ import {
   specLine,
   textLines,
 } from "@nsb/shared";
+import { highlightIcon, nearbyIcon } from "@/components/shared/place-icons";
 import { BackButton } from "@/components/site/back-button";
 import { priceText, sqftText } from "@/components/site/real-estate/format";
 import { LeadButton, LeadProvider } from "@/components/site/real-estate/lead-dialog";
@@ -27,14 +28,6 @@ import { getSiteSettings } from "@/lib/site-settings";
 type Props = PageProps<"/real-estate/[project]">;
 
 const monthYear = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
-
-function Check() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  );
-}
 
 function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
@@ -225,7 +218,7 @@ export default async function ProjectPage({ params }: Props) {
                     noun="highlights"
                     items={p.highlights.slice(0, 8).map((h, i) => (
                       <div key={`${h}-${i}`}>
-                        <Check />
+                        <i aria-hidden>{highlightIcon(h)}</i>
                         {h}
                       </div>
                     ))}
@@ -266,7 +259,7 @@ export default async function ProjectPage({ params }: Props) {
               )}
               {p.amenities.length > 0 && (
                 <Section id="am" title={`${p.name} Top Amenities`}>
-                  <Amenities items={p.amenities} icon={<Check />} />
+                  <Amenities items={p.amenities} />
                 </Section>
               )}
               {specs.length > 0 && (
@@ -301,6 +294,7 @@ export default async function ProjectPage({ params }: Props) {
                     noun="places"
                     items={p.nearby.map((n, i) => (
                       <div key={`${n.name}-${i}`}>
+                        <i aria-hidden>{nearbyIcon(n.name, n.type)}</i>
                         <span>
                           {n.name}
                           {n.type && <small>{n.type}</small>}

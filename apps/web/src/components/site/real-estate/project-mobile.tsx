@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PROJECT_TYPE_LABELS, type ProjectDetail, type RealEstateAd } from "@nsb/shared";
+import { amenityIcon, nearbyIcon } from "@/components/shared/place-icons";
 import { poppins } from "@/lib/fonts";
 import { projectPath } from "@/lib/catalog";
 import { priceText, sqftText } from "./format";
@@ -58,50 +59,6 @@ const PIN = svg(
     <circle cx="12" cy="10" r="2.5" />
   </>,
 );
-
-/** Amenity emoji by the words in its name, as in the design; ✨ for anything else. */
-const AMENITY_ICONS: [RegExp, string][] = [
-  [/pool|swim/i, "🏊"],
-  [/gym|fitness/i, "🏋️"],
-  [/club/i, "🏛️"],
-  [/kid|child|play/i, "🧸"],
-  [/jog|walk|track/i, "🏃"],
-  [/cctv|camera/i, "📹"],
-  [/secur|guard/i, "🛡️"],
-  [/power|backup/i, "🔌"],
-  [/garden|landscap|park(?!ing)|green/i, "🌳"],
-  [/indoor|games/i, "🎲"],
-  [/yoga|medit/i, "🧘"],
-  [/theat|cinema/i, "🎬"],
-  [/cricket/i, "🏏"],
-  [/basket|court|tennis|badminton/i, "🏀"],
-  [/skat/i, "⛸️"],
-  [/pet/i, "🐕"],
-  [/party|lawn|banquet/i, "🎉"],
-  [/senior/i, "🧓"],
-  [/ev|charg/i, "⚡"],
-  [/rain|water/i, "💧"],
-  [/library|read/i, "📚"],
-  [/co-?work|business/i, "💻"],
-  [/hall|multipurpose/i, "🏢"],
-  [/parking/i, "🅿️"],
-  [/lift|elevator/i, "🛗"],
-  [/spa|sauna|steam/i, "🧖"],
-];
-const amenityIcon = (name: string) => AMENITY_ICONS.find(([re]) => re.test(name))?.[1] ?? "✨";
-
-/** Nearby place emoji by its type or name. */
-const NEAR_ICONS: [RegExp, string][] = [
-  [/school|college|universit/i, "🏫"],
-  [/hospital|clinic|medical/i, "🏥"],
-  [/metro|station|rail/i, "🚇"],
-  [/mall|market|shop/i, "🛍️"],
-  [/airport/i, "✈️"],
-  [/park/i, "🌳"],
-  [/highway|expressway|road/i, "🛣️"],
-  [/office|it park|tech/i, "🏢"],
-];
-const nearIcon = (text: string) => NEAR_ICONS.find(([re]) => re.test(text))?.[1] ?? "📍";
 
 /** Highlight card colours, cycling. */
 /* Highlight card colours, for the hidden Highlights section.
@@ -390,19 +347,25 @@ export function ProjectMobile({ project: p, range, rate, emi, min, faqs, videos,
       {p.nearby.length > 0 && (
         <div className="pm-sec" id="m-lc">
           <h2>Around This Project</h2>
-          {p.nearby.map((n, i) => {
-            const time = [n.minutes ? `${n.minutes} mins` : "", n.km ? `${n.km} km` : ""].filter(Boolean).join(" · ");
-            return (
-              <div key={`${n.name}-${i}`} className="pm-near">
-                <i>{nearIcon(`${n.type} ${n.name}`)}</i>
-                <div>
-                  <b>{n.name}</b>
-                  {n.type && <span>{n.type}</span>}
+          <ShowMore
+            className="pm-nearl"
+            shown={2}
+            noun="places"
+            labels={["View more", "View less"]}
+            items={p.nearby.map((n, i) => {
+              const time = [n.minutes ? `${n.minutes} mins` : "", n.km ? `${n.km} km` : ""].filter(Boolean).join(" · ");
+              return (
+                <div key={`${n.name}-${i}`} className="pm-near">
+                  <i>{nearbyIcon(n.name, n.type)}</i>
+                  <div>
+                    <b>{n.name}</b>
+                    {n.type && <span>{n.type}</span>}
+                  </div>
+                  {time && <em>{time}</em>}
                 </div>
-                {time && <em>{time}</em>}
-              </div>
-            );
-          })}
+              );
+            })}
+          />
         </div>
       )}
 

@@ -4,6 +4,7 @@ import { memo } from "react";
 import { PROJECT_AMENITIES } from "@nsb/shared";
 import { Field, TextArea, TextInput } from "@/components/admin/form";
 import { sameStepProps } from "@/components/admin/use-stepped-form";
+import { amenityIcon } from "@/components/shared/place-icons";
 import type { ProjectStepProps } from "../project-draft";
 
 const KEYS = ["amenities", "otherAmenities", "specifications"] as const;
@@ -33,11 +34,14 @@ export const AmenitiesStep = memo(function AmenitiesStep({
         <legend className="sr-only">Amenities</legend>
         {PROJECT_AMENITIES.map((a) => (
           <label key={a} className="a-am2">
+            {/* Hidden but still a real checkbox; the tile's colour shows it is chosen. */}
             <input
               type="checkbox"
+              className="sr-only"
               checked={d.amenities.includes(a)}
               onChange={() => set("amenities", d.amenities.includes(a) ? d.amenities.filter((x) => x !== a) : [...d.amenities, a])}
             />
+            <i aria-hidden>{amenityIcon(a)}</i>
             {a}
           </label>
         ))}

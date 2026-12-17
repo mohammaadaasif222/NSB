@@ -5,6 +5,7 @@ import { type CSSProperties, type ReactNode, useState } from "react";
 import type { ProjectConfiguration, VideoChapter } from "@nsb/shared";
 import { youTubeId } from "@nsb/shared/client";
 import { opensPhotoList, PhotoList, PhotoViewer } from "@/components/site/photo-modals";
+import { amenityIcon } from "@/components/shared/place-icons";
 import { useModalBehaviour } from "@/components/site/use-modal-behaviour";
 import { priceText, sqftText } from "./format";
 import { BuildingArt } from "./project-art";
@@ -133,7 +134,8 @@ export function MoreGrid({
   );
 }
 
-export function Amenities({ items, icon }: { items: string[]; icon: ReactNode }) {
+/** The amenity grid, each with its icon. */
+export function Amenities({ items }: { items: string[] }) {
   return (
     <MoreGrid
       className="re-amg"
@@ -141,7 +143,7 @@ export function Amenities({ items, icon }: { items: string[]; icon: ReactNode })
       desktop={9}
       items={items.map((a, i) => (
         <div key={`${a}-${i}`} className="re-am">
-          {icon}
+          <i aria-hidden>{amenityIcon(a)}</i>
           {a}
         </div>
       ))}

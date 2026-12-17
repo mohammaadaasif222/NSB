@@ -113,13 +113,11 @@
   background: var(--blue);
   color: #fff;
 }
-/* Dropdown chips (BHK, status, sort): a small chevron after the label. */
+/* Dropdown chips (BHK, status, sort): a small chevron after the label; the choices open in a bottom sheet. */
 .rl-sel {
-  appearance: none;
-  -webkit-appearance: none;
-  /* As wide as the chosen label, not the longest option; long choices end in "…". */
-  field-sizing: content;
+  /* As wide as the chosen label; long choices end in "…". */
   max-width: 132px;
+  overflow: hidden;
   padding-right: 20px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2314162B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -129,10 +127,85 @@
 }
 .rl-sel.is-on {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* Restated: the `background` shorthand in .rl-chip.is-on resets these, which tiled the chevron. */
+  background-repeat: no-repeat;
+  background-position: right 8px center;
 }
-.rl-sel option {
+
+/* The bottom sheet a dropdown chip opens. */
+.rl-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(11, 11, 59, 0.55);
+}
+.rl-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 80dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-radius: 22px 22px 0 0;
+  background: var(--card);
+  box-shadow: 0 -10px 40px rgba(11, 11, 59, 0.18);
+  animation: rl-up 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-sheet {
+    animation: none;
+  }
+}
+@keyframes rl-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.rl-sh {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 4px;
+  background: #e6e6ec;
+}
+.rl-sheet h3 {
+  margin: 0 4px 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.rl-opts {
+  display: grid;
+}
+.rl-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
   color: var(--text);
-  background: #fff;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.rl-opt:last-child {
+  border-bottom: 0;
+}
+.rl-opt[aria-selected="true"] {
+  color: var(--blue);
+  font-weight: 700;
+}
+.rl-opt[aria-selected="true"]::after {
+  color: var(--blue);
+  content: "✓";
 }
 
 .rl-count {

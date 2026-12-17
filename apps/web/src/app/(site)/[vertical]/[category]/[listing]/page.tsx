@@ -143,7 +143,12 @@ export default async function ListingDetailPage({ params }: Props) {
               {category.name}
             </Link>
             <GoogleRatingBadge listing={listing} />
-            {listing.isFeatured && (
+            {/* As on phones (vendor-mobile.tsx): Elite 10 wins over Featured. */}
+            {listing.isElite ? (
+              <span className="flex items-center gap-1 rounded-full border border-[#e7c779]/50 bg-linear-135 from-[#14110a] to-[#050510] px-3 py-0.5 text-xs font-semibold text-[#e7c779]">
+                <Crown className="size-3.5 fill-[#e7c779]" aria-hidden /> Elite 10
+              </span>
+            ) : listing.isFeatured && (
               <span className="flex items-center gap-1 rounded-full bg-[#f59e0b] px-3 py-0.5 text-xs font-semibold text-white">
                 <Crown className="size-3.5 fill-white" aria-hidden /> Featured
               </span>

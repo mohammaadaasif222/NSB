@@ -5,7 +5,9 @@ import { useEffect } from "react";
 
 /** Shown when a page or the site layout fails, usually because the API is briefly unavailable. */
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
-  useEffect(() => console.error(error), [error]);
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">

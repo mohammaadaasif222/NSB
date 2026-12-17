@@ -1276,8 +1276,25 @@ details.a-subs > summary {
   border-color: var(--admin-accent);
   background: var(--admin-accent-soft);
 }
-.a-am2 input {
-  accent-color: var(--admin-accent);
+.a-am2:has(input:checked) i {
+  background: #fff;
+}
+.a-am2:has(input:focus-visible) {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+}
+/* The amenity's icon tile (components/shared/place-icons); the checkbox itself is hidden. */
+.a-am2 i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--admin-accent-soft);
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1;
 }
 .a-hc {
   border: 1px solid var(--admin-line);
@@ -1285,6 +1302,51 @@ details.a-subs > summary {
   padding: 14px;
   display: grid;
   gap: 12px;
+}
+/* A nearby place's icon picker: one chip per place type (components/shared/place-icons). */
+.a-nbt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.a-nbt legend {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.a-nbt legend span {
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.a-nbt button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.a-nbt button i {
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1;
+}
+.a-nbt button[aria-pressed="true"] {
+  border-color: var(--admin-accent);
+  background: var(--admin-accent-soft);
+  font-weight: 600;
+}
+.a-nbt button:focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
 }
 .a-pgrid {
   display: grid;

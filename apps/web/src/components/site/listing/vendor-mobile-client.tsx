@@ -242,7 +242,11 @@ function PhotoSlider({ name, images, start, onClose }: { name: string; images: s
   });
 
   // Open at the photo that was tapped.
-  useEffect(() => go(start, false), [start]);
+  // A block, not an arrow returning scrollTo: newer browsers return a Promise from it, and React
+  // would call that as the cleanup ("destroy is not a function").
+  useEffect(() => {
+    go(start, false);
+  }, [start]);
 
   return (
     <div ref={dialog} className="vm-ov vm-lb" role="dialog" aria-modal="true" aria-label={`${name} photos`}>
