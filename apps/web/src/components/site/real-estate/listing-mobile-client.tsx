@@ -108,7 +108,6 @@ export function SheetSelect({
   const close = () => setOpen(false);
   const sheet = useModalBehaviour(close, { open });
   const chosen = value !== clear ? options.find((o) => o.value === value) : undefined;
-  const label = chosen?.label ?? placeholder;
 
   const pick = (v: string) => {
     close();
@@ -122,8 +121,14 @@ export function SheetSelect({
 
   return (
     <>
-      <button type="button" className={className} aria-haspopup="dialog" aria-label={`${title}: ${chosen?.label ?? "any"}`} onClick={() => setOpen(true)}>
-        {label}
+      <button
+        type="button"
+        className={className}
+        aria-haspopup="dialog"
+        aria-label={`${title}: ${chosen?.label ?? "any"}`}
+        onClick={() => setOpen(true)}
+      >
+        {chosen?.label ?? placeholder}
       </button>
       {open && (
         <div className="rl-ov" onClick={(e) => e.target === e.currentTarget && close()}>

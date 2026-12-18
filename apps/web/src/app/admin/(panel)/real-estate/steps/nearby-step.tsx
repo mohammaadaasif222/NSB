@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { ADVERTISER_TYPES, PROJECT_LIMITS } from "@nsb/shared";
 import { Button, Field, Select, TextArea, TextInput } from "@/components/admin/form";
 import { sameStepProps } from "@/components/admin/use-stepped-form";
+import { NEARBY_TYPES, nearbyIcon } from "@/components/shared/place-icons";
 import type { Draft, ProjectStepProps } from "../project-draft";
 
 const KEYS = ["nearby", "advertiser"] as const;
@@ -32,6 +33,29 @@ export const NearbyStep = memo(function NearbyStep({
               <TextInput inputMode="decimal" value={n.km} placeholder="2.5" onChange={(e) => setRow("nearby", i, { km: e.target.value })} />
             </Field>
           </div>
+          <fieldset className="a-nbt">
+            <legend>
+              Icon
+              <span>
+                {n.type ? `${nearbyIcon(n.name, n.type)} ${n.type}` : `Not chosen: ${nearbyIcon(n.name)} from the name`}
+              </span>
+            </legend>
+            {NEARBY_TYPES.map((t) => {
+              const on = n.type.toLowerCase() === t.type.toLowerCase();
+              return (
+                <button
+                  key={t.type}
+                  type="button"
+                  aria-pressed={on}
+                  title={on ? `${t.type} (click again to clear)` : t.type}
+                  onClick={() => setRow("nearby", i, { type: on ? "" : t.type })}
+                >
+                  <i aria-hidden>{t.icon}</i>
+                  {t.type}
+                </button>
+              );
+            })}
+          </fieldset>
           <Button variant="secondary" className="self-start" onClick={() => removeRow("nearby", i)}>
             Remove
           </Button>

@@ -4,7 +4,9 @@ import { useEffect } from "react";
 
 /** A screen that failed to load, usually because the API is briefly unavailable. The admin menu stays. */
 export default function AdminError({ error, retry }: { error: unknown; retry: () => void }) {
-  useEffect(() => console.error(error), [error]);
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
 
   return (
     <div className="flex flex-col items-start gap-3 p-6">

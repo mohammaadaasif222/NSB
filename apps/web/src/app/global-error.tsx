@@ -4,7 +4,9 @@ import { useEffect } from "react";
 
 /** Replaces the root layout when it fails, so it brings its own document and styles. */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
-  useEffect(() => console.error(error), [error]);
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
 
   return (
     <html lang="en-IN">

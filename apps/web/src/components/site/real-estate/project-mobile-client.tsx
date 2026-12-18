@@ -163,14 +163,28 @@ export function SectionTabs({ tabs }: { tabs: { id: string; label: string }[] })
 /* ---------- show more / read more ---------- */
 
 /** The first `shown` items, then "Show all N …". */
-export function ShowMore({ className, items, shown, noun }: { className: string; items: ReactNode[]; shown: number; noun: string }) {
+export function ShowMore({
+  className,
+  items,
+  shown,
+  noun,
+  labels,
+}: {
+  className: string;
+  items: ReactNode[];
+  shown: number;
+  noun: string;
+  /** The button's [closed, open] text; by default "Show all N {noun}" / "Show fewer {noun}". */
+  labels?: [string, string];
+}) {
   const [open, setOpen] = useState(false);
+  const [more, less] = labels ?? [`Show all ${items.length} ${noun}`, `Show fewer ${noun}`];
   return (
     <>
       <div className={className}>{open ? items : items.slice(0, shown)}</div>
       {items.length > shown && (
         <button type="button" className="pm-more" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? `Show fewer ${noun}` : `Show all ${items.length} ${noun}`}
+          {open ? less : more}
         </button>
       )}
     </>

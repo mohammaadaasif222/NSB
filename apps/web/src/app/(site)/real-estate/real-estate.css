@@ -1103,13 +1103,33 @@ p.re-cs {
   font-size: 14px;
   font-weight: 600;
 }
-.re-hl2 svg,
-.re-am svg {
+/* The emoji icon tile before a highlight, an amenity or a nearby place (components/shared/place-icons). */
+.re-hl2 i,
+.re-am i,
+.re-nb i {
   flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--re-blue);
-  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 17px;
+  font-style: normal;
+  line-height: 1;
+}
+.re-hl2 div {
+  align-items: center;
+}
+.re-nb i {
+  width: 40px;
+  height: 40px;
+  background: var(--re-soft);
+  font-size: 19px;
+}
+.re-nb span {
+  flex: 1;
+  min-width: 0;
 }
 .re-ov {
   display: grid;
@@ -2091,13 +2111,13 @@ button.re-pl4::after {
     font-size: 13px;
     line-height: 1.35;
   }
-  .re-am {
-    align-items: flex-start;
-  }
-  .re-hl2 svg,
-  .re-am svg {
-    width: 16px;
-    height: 16px;
+  .re-hl2 i,
+  .re-am i,
+  .re-nb i {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 15px;
   }
   .re-nb div {
     flex-direction: column;
