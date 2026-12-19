@@ -159,8 +159,6 @@ export function VendorMobile({
 
   return (
     <div className={`vm ${cormorant.variable} ${manrope.variable}`}>
-      {/* The footer sits outside .vm, so it gets the design's font here (phones only, see vendor-mobile.css). */}
-      <style>{`@media (max-width: 639.98px) { body:has(.vm) .nsb-footer { font-family: ${manrope.style.fontFamily}; } }`}</style>
       {/* Inside .vm, so the quote sheet gets the layout's colours and fonts. */}
       <QuoteProvider listingId={listing.id} vendorName={listing.name} elite={elite} eventTypes={eventTypes} services={serviceTitles}>
         <nav className="vm-crumb" aria-label="Breadcrumb">

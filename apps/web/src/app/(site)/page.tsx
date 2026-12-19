@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { jakarta } from "@/lib/fonts";
 import type { Banner, Category } from "@nsb/shared";
-import { Analytics } from "@/components/site/analytics";
-import { CookieBar } from "@/components/site/cookie-bar";
 import { HERO_FALLBACK } from "@/components/site/nsb-home/content";
-import { HomeFooter, HomeTabBar } from "@/components/site/nsb-home/home-footer";
-import { HomeHeader } from "@/components/site/nsb-home/home-header";
 import { type HeroSlide, HeroSlides } from "@/components/site/nsb-home/hero-slides";
 import {
   AdStrip,
@@ -44,10 +40,10 @@ function heroSlides(banners: Banner[]): HeroSlide[] {
   }));
 }
 
-/** The home page (NSB_Home_new.html), with its own header and footer. */
+/** The home page (NSB_Home_new.html). The site layout adds the header, footer and phone bar. */
 export default async function HomePage() {
   const location = await getSiteLocation();
-  const [banners, categories, weddingCategories, { whatsapp, footer }, counts] = await Promise.all([
+  const [banners, categories, weddingCategories, { whatsapp }, counts] = await Promise.all([
     // Without these the page still works, on its default slides and sections.
     api.get<Banner[]>("/banners").catch((): Banner[] => []),
     // Active top-level categories, in the order set in Admin › Home page.
@@ -61,28 +57,21 @@ export default async function HomePage() {
 
   return (
     <div className={`nsb-home ${jakarta.variable}`}>
-      <HomeHeader location={location} whatsappHref={help} />
-      <main>
-        <HeroSlides slides={heroSlides(banners)} />
-        <div className="wrap tlw">
-          <PopularSearches />
-        </div>
-        <Categories categories={categories} counts={counts} location={location} notifyHref={help} />
-        {weddingCategories.length > 0 && <Wedding subcategories={weddingCategories} />}
-        <FoodCafes chat={whatsapp ? (place) => whatsappHref(whatsapp, place) : null} />
-        <AdStrip />
-        <VerifiedListings />
-        <BestDeals />
-        <PopularMarkets />
-        <Highlights />
-        <PartnerCta />
-        <WhatsNew />
-        <Faqs />
-      </main>
-      <HomeFooter categories={categories} footer={footer} />
-      <CookieBar />
-      <Analytics />
-      <HomeTabBar whatsappHref={help} />
+      <HeroSlides slides={heroSlides(banners)} />
+      <div className="wrap tlw">
+        <PopularSearches />
+      </div>
+      <Categories categories={categories} counts={counts} location={location} notifyHref={help} />
+      {weddingCategories.length > 0 && <Wedding subcategories={weddingCategories} />}
+      <FoodCafes chat={whatsapp ? (place) => whatsappHref(whatsapp, place) : null} />
+      <AdStrip />
+      <VerifiedListings />
+      <BestDeals />
+      <PopularMarkets />
+      <Highlights />
+      <PartnerCta />
+      <WhatsNew />
+      <Faqs />
     </div>
   );
 }

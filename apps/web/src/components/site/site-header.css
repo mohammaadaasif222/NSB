@@ -1,150 +1,138 @@
-/* The site header from "NSB Live Demo.html", shared by the home page and every other page. */
+/* The site header and account menu on every page (NSB_Home_new.html). Phones: up to 820px. */
 :root {
   /* Height of the sticky header, for sticky bars and scroll offsets below it. */
-  --site-header-h: calc(73px + env(safe-area-inset-top, 0px));
-  /* Phones: the page colour behind every site page, the header and the footer card. */
+  --site-header-h: calc(75px + env(safe-area-inset-top, 0px));
+  /* Phones: the page colour behind the vendor and project pages' cards. */
   --site-bg: #edeff3;
 }
-@media (max-width: 960px) {
+@media (max-width: 820px) {
   :root {
-    --site-header-h: calc(133px + env(safe-area-inset-top, 0px));
+    /* Only the search row stays once the logo row has scrolled away. */
+    --site-header-h: calc(49px + env(safe-area-inset-top, 0px));
   }
 }
-@media (max-width: 600px) {
-  :root {
-    --site-header-h: calc(100px + env(safe-area-inset-top, 0px));
-  }
-}
-/* Phones: every site page sits on the same grey (body:has(.nsb-hd) keeps the admin out of it). */
+/* Phones: every site page sits on the same grey; the home page paints its own white. */
 @media (max-width: 639.98px) {
-  body:has(.nsb-hd) {
+  body:has(.nsb-hdr) {
     background: var(--site-bg);
   }
 }
 
-.nsb-hd {
-  --hd-bg: #fff;
-  --hd-soft: #f5f6fa;
-  --hd-ink: #0f172a;
-  --hd-mute: #64748b;
-  --hd-line: #e5e7eb;
-  --hd-blue: #1700d6;
-  --hd-red: #df0709;
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  padding-top: env(safe-area-inset-top, 0px);
-  background: var(--hd-bg);
-  border-bottom: 1px solid var(--hd-line);
-  color: var(--hd-ink);
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
-  line-height: 1.5;
+.nsb-hdr,
+.nsb-ft,
+.mtb {
+  --b: #1b0fd2;
+  --tint: #ecebfb;
+  --ink: #15142e;
+  --mut: #55556b;
+  --line: #e8e8f2;
+  --r: 6px;
+  --hf: var(--font-jakarta), "Plus Jakarta Sans", var(--font-inter), system-ui, sans-serif;
+  --bf: var(--font-inter), Inter, system-ui, sans-serif;
 }
-.nsb-hd a {
+.nsb-hdr,
+.nsb-hdr * {
+  box-sizing: border-box;
+}
+.nsb-hdr {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  /* Above the cookie bar (z-index 70), so the account drawer inside covers it. */
+  z-index: 80;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--bf);
+}
+/* Covers the iPhone status bar area when the site runs full-screen. */
+.nsb-hdr::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: #fff;
+}
+.nsb-hdr a {
   color: inherit;
   text-decoration: none;
 }
-.nsb-hd a:focus-visible,
-.nsb-hd button:focus-visible,
-.nsb-hd input:focus-visible {
-  outline: 2px solid var(--hd-blue);
+.nsb-hdr :is(a, button, input):focus-visible {
+  outline: 2px solid var(--b);
   outline-offset: 2px;
 }
-.nsb-hd .hw {
-  max-width: 1260px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-.nsb-hd .bar {
+.nsb-hdr .hdr-in {
   display: flex;
   align-items: center;
-  gap: 18px;
-  height: 72px;
+  gap: 14px;
+  max-width: 1200px;
+  min-height: 74px;
+  margin: 0 auto;
+  padding: 8px 20px;
 }
-.nsb-hd .logo img {
-  height: 50px;
-  width: auto;
+.nsb-hdr .logo {
+  flex: none;
+}
+.nsb-hdr .logo-img {
   display: block;
+  width: auto;
+  height: 58px;
 }
-.nsb-hd .sb {
+.nsb-hdr .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--b);
+  color: #fff;
+  font: 700 14.5px var(--hf);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(27, 15, 210, 0.26);
+}
+
+/* Search */
+.nsb-hdr .srch {
   position: relative;
   flex: 1;
-  max-width: 420px;
-  margin: 0 auto;
+  max-width: 540px;
+  height: 44px;
+  margin: 0 auto 0 12px;
+  padding: 0 5px 0 14px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: var(--hd-soft);
-  border: 1px solid var(--hd-line);
-  border-radius: 12px;
-  padding: 0 14px;
-  height: 44px;
-  color: var(--hd-mute);
+  gap: 8px;
+  border: 1.5px solid #d9d8ec;
+  border-radius: var(--r);
+  background: #fff;
+  color: var(--mut);
 }
-.nsb-hd .sb input {
+.nsb-hdr .srch:focus-within {
+  border-color: var(--b);
+}
+.nsb-hdr .srch input {
   flex: 1;
   min-width: 0;
+  height: 40px;
   border: 0;
-  background: none;
-  font: inherit;
-  font-size: 15px;
-  color: var(--hd-ink);
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px var(--bf);
+}
+.nsb-hdr .srch input:focus-visible {
   outline: 0;
 }
-.nsb-hd .lb {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
-  border: 1px solid var(--hd-line);
-  border-radius: 999px;
-  background: var(--hd-bg);
-  color: var(--hd-ink);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
+.nsb-hdr .srch .btn {
+  min-height: 34px;
+  padding: 0 16px;
+  font-size: 13px;
+  box-shadow: none;
 }
-.nsb-hd .lb svg:first-child {
-  color: var(--hd-red);
-}
-.nsb-hd .lg {
-  padding: 6px 16px;
-  border-radius: 10px;
-  border: 1.5px solid var(--hd-blue);
-  color: var(--hd-blue);
-  font-weight: 700;
-  font-size: 14px;
-}
-.nsb-hd .lg:hover {
-  background: var(--hd-blue);
-  color: #fff;
-}
-
-/* Location menu: a dropdown under the button; on phones a bottom sheet (sheet.css, below). */
-.loc-mo {
-  display: contents;
-}
-/* Single classes, so sheet.css's phone rules win over them. */
-.loc-mn {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 60;
-  min-width: 190px;
-  padding: 6px;
-  border: 1px solid var(--hd-line);
-  border-radius: 14px;
-  background: var(--hd-bg);
-  text-align: left;
-  box-shadow: 0 24px 44px -22px rgba(15, 23, 42, 0.35);
-}
-.loc-t {
-  display: none;
-}
-
-/* Search dropdown under the box. */
-.nsb-hd .sh-dd {
+.nsb-hdr .sh-dd {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
@@ -153,262 +141,264 @@
   max-height: min(70vh, 520px);
   overflow-y: auto;
   padding: 6px;
-  background: var(--hd-bg);
-  border: 1px solid var(--hd-line);
-  border-radius: 14px;
-  box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.35);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: 0 18px 40px -16px rgba(21, 20, 46, 0.35);
 }
-.nsb-hd .sh-dd ul {
-  list-style: none;
+.nsb-hdr .sh-dd ul {
   margin: 0;
   padding: 0;
+  list-style: none;
 }
-.nsb-hd .sh-msg {
+.nsb-hdr .sh-dd :is(.sh-row, .sh-th) {
+  border-radius: var(--r);
+}
+.nsb-hdr .sh-msg {
   margin: 0;
   padding: 12px 10px;
   font-size: 14px;
-  color: var(--hd-mute);
+  color: var(--mut);
 }
-.nsb-hd .sh-all {
+.nsb-hdr .sh-all {
   display: block;
   margin-top: 4px;
   padding: 10px;
-  border-top: 1px solid var(--hd-line);
-  border-radius: 0 0 10px 10px;
-  color: var(--hd-blue);
-  font-size: 14px;
-  font-weight: 700;
+  border-top: 1px solid var(--line);
+  color: var(--b);
+  font: 700 14px var(--hf);
 }
-.nsb-hd .sh-all:hover,
-.nsb-hd .sh-all.on {
-  background: #eef0ff;
+.nsb-hdr .sh-all:hover,
+.nsb-hdr .sh-all.on {
+  background: var(--tint);
 }
 
-/* Menu button: phones only, where it takes Login's place. */
-.nsb-hd .mn {
-  display: none;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--hd-line);
-  border-radius: 50%;
+/* Location, advertise and account */
+.nsb-hdr .dsk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.nsb-hdr .hi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
   background: none;
-  color: var(--hd-ink);
+  color: var(--ink);
   cursor: pointer;
 }
+.nsb-hdr .hi:hover,
+.nsb-hdr .hi[aria-expanded="true"] {
+  background: #f3f2ff;
+  color: var(--b);
+}
+.nsb-hdr .lsel {
+  position: relative;
+}
+.nsb-hdr .lsel.busy {
+  opacity: 0.7;
+}
+.nsb-hdr .lmenu {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  z-index: 6;
+  width: 200px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: 0 10px 30px rgba(21, 20, 46, 0.14);
+}
+.nsb-hdr .lo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--ink);
+  font: 600 14px var(--hf);
+  text-align: left;
+  cursor: pointer;
+}
+.nsb-hdr .lo:hover,
+.nsb-hdr .lo.on {
+  background: var(--tint);
+}
+.nsb-hdr .lo.on {
+  color: var(--b);
+}
+.nsb-hdr .lo.on::after {
+  content: "\2713";
+  font-weight: 800;
+}
 
-/* The menu panel, portalled to <body>, so it repeats the header's colours. */
-.nsb-mn {
+/* The account menu: a drawer from the right */
+.nsb-hdr .acc {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  background: rgba(15, 23, 42, 0.45);
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  z-index: 70;
+  background: rgba(21, 20, 46, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
 }
-.nsb-mn .pn {
+.nsb-hdr .acc.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nsb-hdr .drawer {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(300px, 82vw);
+  width: min(320px, 86vw);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) 16px;
+  overflow-y: auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: #fff;
-  color: #0f172a;
-  box-shadow: -20px 0 50px -20px rgba(15, 23, 42, 0.4);
+  box-shadow: -12px 0 40px rgba(21, 20, 46, 0.18);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 0.28s ease,
+    visibility 0s 0.28s;
 }
-.nsb-mn .x {
-  align-self: flex-end;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
+.nsb-hdr .acc.on .drawer {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.28s ease;
+}
+.nsb-hdr .dr-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.nsb-hdr .dr-h b {
+  font: 800 16px var(--hf);
+}
+.nsb-hdr .dr-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   border: 0;
-  border-radius: 50%;
-  background: #f5f6fa;
-  color: inherit;
+  border-radius: var(--r);
+  background: none;
+  color: var(--ink);
   cursor: pointer;
 }
-.nsb-mn ul {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.nsb-mn a {
+.nsb-hdr .dl {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  border-radius: 12px;
-  color: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font: 700 16px var(--hf);
+  text-align: left;
+  cursor: pointer;
 }
-.nsb-mn ul a:hover,
-.nsb-mn ul a[aria-current="page"] {
-  background: #eef0ff;
-  color: #1700d6;
+.nsb-hdr .dl > svg {
+  flex: none;
+  color: var(--b);
 }
-.nsb-mn .lg {
+.nsb-hdr .dt {
+  flex: 1;
+}
+.nsb-hdr .dloc {
+  min-height: 60px;
+}
+.nsb-hdr .dloc small {
+  display: block;
+  color: var(--mut);
+  font: 500 13px var(--bf);
+}
+.nsb-hdr .drawer .btn {
+  width: 100%;
   margin-top: auto;
-  justify-content: center;
-  border: 1.5px solid #1700d6;
-  color: #1700d6;
-  font-weight: 700;
 }
-.nsb-mn a:focus-visible,
-.nsb-mn button:focus-visible {
-  outline: 2px solid #1700d6;
-  outline-offset: 2px;
+@media (min-width: 821px) {
+  /* Wide screens choose the location from the header's pin. */
+  .nsb-hdr .dloc {
+    display: none;
+  }
 }
 
-/* Tablets: search moves to its own row. Heights here match --site-header-h. */
-@media (max-width: 960px) {
-  .nsb-hd .bar {
+@media (max-width: 820px) {
+  /* Logo and account on the first row; the search row stays at the top on scroll. */
+  .nsb-hdr {
+    top: calc(env(safe-area-inset-top, 0px) - 38px);
+  }
+  .nsb-hdr .hdr-in {
     flex-wrap: wrap;
-    row-gap: 18px;
-    height: auto;
-    padding-block: 10px;
-  }
-  .nsb-hd .sb {
-    order: 5;
-    flex-basis: 100%;
-    max-width: none;
-    margin: 0;
-  }
-  .nsb-hd .loc {
-    margin-left: auto;
-  }
-}
-
-/*
- * Phones: a compact app bar on the grey page (Makeup-Vendor-Page.html, real-estate-listing-mobile-page.html):
- * a smaller logo, a round location pin (it opens the location sheet), a plain menu icon and a white
- * search box. Heights here match --site-header-h.
- */
-@media (max-width: 600px) {
-  .nsb-hd {
-    --hd-line: #dde0e9;
-    background: var(--site-bg);
-    border-bottom: 0;
-    font-family: var(--font-manrope), Manrope, system-ui, sans-serif;
-  }
-  .nsb-hd .hw {
+    gap: 8px;
+    min-height: 0;
     padding: 0 16px;
   }
-  .nsb-hd .bar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: 38px 40px;
-    gap: 8px;
-    padding-block: 10px 4px;
+  .nsb-hdr .logo-img {
+    height: 38px;
   }
-  .nsb-hd .sb {
-    grid-column: 1 / -1;
+  .nsb-hdr .srch {
+    order: 9;
+    flex: 0 0 100%;
+    max-width: none;
     height: 40px;
-    gap: 8px;
-    padding: 0 12px;
-    border-radius: 12px;
-    background: #fff;
-  }
-  .nsb-hd .sb > svg {
-    width: 17px;
-    height: 17px;
-    color: #1a06d2;
-  }
-  .nsb-hd .sb input {
-    font-size: 16px; /* 16px stops iOS zooming into the field */
-  }
-  .nsb-hd .loc {
-    min-width: 0;
-    display: flex;
-    justify-content: flex-end;
     margin: 0;
   }
-  /* Only the pin on phones; the choice is named in the bottom sheet it opens. */
-  .nsb-hd .lb {
-    justify-content: center;
+  .nsb-hdr .srch .btn,
+  .nsb-hdr .dsk .lsel,
+  .nsb-hdr .dsk .ad {
+    display: none;
+  }
+  .nsb-hdr .hi.pf {
     width: 38px;
     height: 38px;
-    padding: 0;
   }
-  .nsb-hd .lb svg:first-child {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    color: #e00606;
-  }
-  .nsb-hd .lb span,
-  .nsb-hd .lb svg:last-child {
-    display: none;
-  }
-  .nsb-hd .logo img {
-    height: 34px;
-    mix-blend-mode: multiply;
-  }
-  /* Login lives in the menu on phones. */
-  .nsb-hd .lg {
-    display: none;
-  }
-  .nsb-hd .mn {
-    display: grid;
-    width: 34px;
-    border: 0;
-  }
-  .nsb-hd .mn svg {
-    stroke-width: 2.4;
-  }
-}
-
-/* Phones: the location menu as a bottom sheet with a title and roomy rows. */
-@media (max-width: 639.98px) {
-  .nsb-hd .loc-mn {
-    min-width: 0;
-    padding: 24px 16px 16px;
-    border-width: 0 0 env(safe-area-inset-bottom, 0px);
-  }
-  .nsb-hd .loc-t {
-    display: block;
-    margin: 0 0 8px 12px;
-    color: var(--hd-ink);
-    font-size: 17px;
-    font-weight: 800;
-  }
-  .nsb-hd .loc-mn [role="menuitemradio"] {
-    padding-block: 14px;
-    font-size: 15px;
+  .nsb-hdr .hi.pf svg {
+    width: 22px;
+    height: 22px;
   }
 }
 
 /*
- * Details pages (a wedding vendor, a real estate project) have no header search: the location and
- * menu move to the right, and the header heights (--site-header-h) drop the search row.
+ * Vendor and project pages have no header search; the real estate listing has its own below 960px.
+ * Without the search row the phone header is the logo row alone, and stays whole.
  */
-:root:has(.vm, .pm) .nsb-hd .sb {
+:root:has(.vm, .pm) .nsb-hdr .srch {
   display: none;
 }
-:root:has(.vm, .pm) .nsb-hd .loc {
-  margin-left: auto;
-}
 @media (max-width: 960px) {
-  :root:has(.vm, .pm) {
-    --site-header-h: calc(71px + env(safe-area-inset-top, 0px));
+  :root:has(.re-search) .nsb-hdr .srch {
+    display: none;
   }
 }
-@media (max-width: 600px) {
-  :root:has(.vm, .pm) {
-    --site-header-h: calc(62px + env(safe-area-inset-top, 0px));
+@media (max-width: 820px) {
+  :root:has(.vm, .pm, .re-search) {
+    --site-header-h: calc(55px + env(safe-area-inset-top, 0px));
   }
-  /* One row, so even space above and below it (the 4px bottom was for the search row). */
-  :root:has(.vm, .pm) .nsb-hd .bar {
-    grid-template-rows: 38px;
-    padding-block: 12px;
+  :root:has(.vm, .pm, .re-search) .nsb-hdr {
+    top: env(safe-area-inset-top, 0px);
+  }
+  :root:has(.vm, .pm, .re-search) .nsb-hdr .hdr-in {
+    padding-block: 8px;
   }
 }
 

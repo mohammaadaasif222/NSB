@@ -3,16 +3,13 @@
 import { type ReactNode, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { Check, ChevronDown, MapPin } from "lucide-react";
 import { LISTING_AREAS } from "@nsb/shared/client";
 import { setSiteLocation } from "@/app/actions/location";
 import { cormorant, manrope } from "@/lib/fonts";
 import { LOCATION_COOKIE, LOCATION_PATH_COOKIE, locationLabel, sameLocation, type SiteLocation } from "@/lib/location";
-import "./sheet.css";
+import { Icon } from "./nsb-home/bits";
+import { HOME_ICON } from "./nsb-home/content";
 import { useModalBehaviour } from "./use-modal-behaviour";
-
-/** Phones (the header's phone layout in site-header.css) choose from a bottom sheet instead of the menu. */
-const PHONE = "(max-width: 600px)";
 
 type Area = (typeof LISTING_AREAS)[number];
 
@@ -64,18 +61,21 @@ export function useForgetOtherPageLocation() {
   }, [path]);
 }
 
+/** The location choices for the header menu; null is "All locations". */
+const CHOICES = [null, ...LISTING_AREAS] as const;
+
 /**
- * Location menu for the site header, as in the NSB Live Demo: Noida, Greater Noida or Greater
- * Noida West, plus All locations. Styled by site-header.css (.loc, .lb, .loc-mn): a dropdown, as a
- * bottom sheet (sheet.css) up to 640px, and below 600px the "Choose location" sheet (LocationSheet).
+ * The header's location button: a pin that opens a menu of Noida, Greater Noida, Greater Noida
+ * West and All locations. Phones choose from the drawer's location row instead (LocationSheet).
+ * Styled by site-header.css (.lsel, .lmenu, .lo).
  */
 export function LocationPicker({ current }: { current: SiteLocation | null }) {
   const { location, choose, pending } = useSiteLocation(current);
   useForgetOtherPageLocation();
   const [open, setOpen] = useState(false);
-  const [sheet, setSheet] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const label = locationLabel(location);
 
   useEffect(() => {
     if (!open) return;
@@ -89,53 +89,72 @@ export function LocationPicker({ current }: { current: SiteLocation | null }) {
     };
   }, [open]);
 
-  const label = locationLabel(location);
   return (
-    <div ref={box} className={`loc relative ${pending ? "opacity-70" : ""}`}>
+    <div ref={box} className={`lsel${pending ? " busy" : ""}`}>
       <button
         type="button"
-        className="lb"
+        className="hi"
+        title={`Location: ${label}`}
         aria-label={`Location: ${label}`}
         aria-haspopup="menu"
-        aria-expanded={open || sheet}
+        aria-expanded={open}
         aria-controls={menuId}
         aria-busy={pending || undefined}
-        onClick={() => (window.matchMedia(PHONE).matches ? setSheet(true) : setOpen((o) => !o))}
+        onClick={() => setOpen((o) => !o)}
       >
-        <MapPin size={16} aria-hidden />
-        <span>{label}</span>
-        <ChevronDown size={14} aria-hidden />
+        <Icon d={HOME_ICON.pin} size={21} stroke={1.8} />
       </button>
       {open && (
-        // The backdrop is phones only; elsewhere it is `display: contents` and the menu drops down.
-        <div className="loc-mo nsb-sheet-mo" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div id={menuId} role="menu" aria-label="Choose your location" className="loc-mn nsb-sheet">
-            <p className="loc-t" aria-hidden>
-              Choose your location
-            </p>
-            {/* null is "All locations": listings from every area, mixed. */}
-            {[null, ...LISTING_AREAS].map((area) => {
-              const on = (location?.area ?? null) === area;
-              return (
-                <button
-                  key={area ?? "all"}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={on}
-                  onClick={() => {
-                    setOpen(false);
-                    choose(area ? { area } : null);
-                  }}
-                  className="flex w-full items-center gap-2 rounded-[9px] px-3 py-2.5 text-left text-sm font-medium text-ink hover:bg-brand-soft hover:text-brand aria-checked:bg-brand-soft aria-checked:text-brand"
-                >
-                  <span className="flex-1">{area ?? locationLabel(null)}</span>
-                  {on && <Check className="size-4 shrink-0" aria-hidden />}
-                </button>
-              );
-            })}
-          </div>
+        <div id={menuId} role="menu" aria-label="Choose your location" className="lmenu">
+          {CHOICES.map((area) => {
+            const on = (location?.area ?? null) === area;
+            return (
+              <button
+                key={area ?? "all"}
+                type="button"
+                role="menuitemradio"
+                aria-checked={on}
+                className={`lo${on ? " on" : ""}`}
+                onClick={() => {
+                  setOpen(false);
+                  choose(area ? { area } : null);
+                }}
+              >
+                {area ?? locationLabel(null)}
+              </button>
+            );
+          })}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The account drawer's location row on phones: shows the area and opens the "Choose location"
+ * bottom sheet. `onOpen` lets the drawer close first, so the sheet is not under it.
+ */
+export function LocationRow({ current, onOpen }: { current: SiteLocation | null; onOpen?: () => void }) {
+  const { location, choose, pending } = useSiteLocation(current);
+  const [sheet, setSheet] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="dl dloc"
+        aria-haspopup="dialog"
+        aria-busy={pending || undefined}
+        onClick={() => {
+          onOpen?.();
+          setSheet(true);
+        }}
+      >
+        <Icon d={HOME_ICON.pin} size={18} stroke={1.8} />
+        <span className="dt">
+          Location
+          <small>{locationLabel(location)}</small>
+        </span>
+      </button>
       {sheet && (
         <LocationSheet
           current={location?.area ?? null}
@@ -147,7 +166,7 @@ export function LocationPicker({ current }: { current: SiteLocation | null }) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -155,7 +174,7 @@ export function LocationPicker({ current }: { current: SiteLocation | null }) {
  * The phone's "Choose location" bottom sheet. Portalled to <body> so it covers the pages' fixed
  * bottom bars. Styled by site-header.css (.nsb-ls).
  */
-function LocationSheet({ current, onClose, onChoose }: { current: Area | null; onClose: () => void; onChoose: (area: Area | null) => void }) {
+export function LocationSheet({ current, onClose, onChoose }: { current: Area | null; onClose: () => void; onChoose: (area: Area | null) => void }) {
   const dialog = useModalBehaviour(onClose);
   const titleId = useId();
   const [picked, setPicked] = useState<Area | null>(current);

@@ -1,35 +1,42 @@
-import { jakarta, manrope } from "@/lib/fonts";
 import Image from "next/image";
 import Link from "next/link";
 import { getSearchCategories } from "@/lib/catalog";
+import { jakarta } from "@/lib/fonts";
 import type { SiteLocation } from "@/lib/location";
 import { HeaderSearch } from "./header-search";
 import { LocationPicker } from "./location-picker";
-import { SiteMenu } from "./site-menu";
-import { LOGO } from "./nsb-home/content";
+import { Icon } from "./nsb-home/bits";
+import { HOME_ICON, HOME_LOGO } from "./nsb-home/content";
+import { SiteAccount } from "./site-account";
 import "./site-header.css";
 
-// The demo's typeface, loaded here too so the header looks the same on pages that don't load it.
-
 /**
- * Header from "NSB Live Demo.html", on the home page and every other page. The location picker
- * filters every page and search finds categories, vendors and projects; login is shown as
- * designed but not wired up (not Phase-1).
+ * The site header on every page (NSB_Home_new.html): logo, search, then location, advertise and
+ * the account menu. On phones the search drops to its own row, which stays at the top while the
+ * logo row scrolls away; location moves into the account menu.
  */
-export async function SiteHeader({ location }: { location: SiteLocation | null }) {
+export async function SiteHeader({ location, whatsappHref }: { location: SiteLocation | null; whatsappHref: string | null }) {
   const categories = await getSearchCategories();
   return (
-    <header className={`nsb-hd ${jakarta.variable} ${manrope.variable}`}>
-      <div className="hw bar">
-        <Link className="logo" href="/" aria-label="Noida Super Bazaar">
-          <Image src={LOGO} alt="Noida Super Bazaar" width={98} height={50} priority />
+    <header className={`nsb-hdr ${jakarta.variable}`}>
+      <div className="hdr-in">
+        <Link className="logo" href="/" aria-label="Noida Super Bazaar home">
+          <Image className="logo-img" src={HOME_LOGO} alt="Noida Super Bazaar" width={106} height={58} priority />
         </Link>
-        <HeaderSearch categories={categories} />
-        <LocationPicker current={location} />
-        <a className="lg" href="#">
-          Login
-        </a>
-        <SiteMenu />
+        <HeaderSearch
+          categories={categories}
+          className="srch"
+          placeholder="Search venues, makeup, builders, restaurants"
+          phonePlaceholder="Search cafés, venues, builders"
+          submitLabel="Search"
+        />
+        <div className="dsk">
+          <LocationPicker current={location} />
+          <Link className="hi ad" href="/partner-with-us" title="Advertise" aria-label="Advertise">
+            <Icon d={HOME_ICON.megaphone} size={21} stroke={1.8} />
+          </Link>
+          <SiteAccount location={location} whatsappHref={whatsappHref} />
+        </div>
       </div>
     </header>
   );

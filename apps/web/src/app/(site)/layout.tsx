@@ -17,14 +17,17 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
     getSiteLocation(),
   ]);
 
+  const help = whatsapp ? whatsappHref(whatsapp) : null;
+
+  // The one header, footer and phone bar of every public page, the home page included.
   return (
     <div className="flex min-h-dvh flex-col">
-      <SiteHeader location={location} />
+      <SiteHeader location={location} whatsappHref={help} />
       <main className="flex-1">{children}</main>
       <SiteFooter categories={categories} footer={footer} />
       <CookieBar />
       <Analytics />
-      <MobileTabBar whatsappHref={whatsapp ? whatsappHref(whatsapp) : null} />
+      <MobileTabBar whatsappHref={help} />
     </div>
   );
 }

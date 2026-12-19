@@ -1795,26 +1795,6 @@ button.re-pl4::after {
 }
 
 /* ---------- responsive ---------- */
-/* The listing page has its own project search, so below desktop the header's search row goes,
-   as in the demo (one search box). Heights match the header without that row. */
-@media (max-width: 960px) {
-  :root:has(.re-search) {
-    --site-header-h: calc(71px + env(safe-area-inset-top, 0px));
-  }
-  :root:has(.re-search) .nsb-hd .sb {
-    display: none;
-  }
-}
-@media (max-width: 600px) {
-  :root:has(.re-search) {
-    --site-header-h: calc(57px + env(safe-area-inset-top, 0px));
-  }
-  /* One row, so even space above and below it (the 4px bottom was for the search row). */
-  :root:has(.re-search) .nsb-hd .bar {
-    grid-template-rows: 38px;
-    padding-block: 12px;
-  }
-}
 @media (max-width: 960px) {
   .re-grid,
   .re-dg {
